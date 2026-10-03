@@ -1,5 +1,11 @@
 import { Outlet, NavLink } from "react-router-dom";
 import { useState } from "react";
+import { ContactFab } from "./ContactFab";
+import {
+  SUPERVISOR_PHONE_DISPLAY,
+  SUPERVISOR_PHONE_TEL,
+  SUPERVISOR_WHATSAPP,
+} from "../lib/contact";
 
 export function Layout() {
   const [navOpen, setNavOpen] = useState(false);
@@ -7,6 +13,7 @@ export function Layout() {
   return (
     <>
       <header className="site-header">
+        <div className="header-gold-line" aria-hidden="true" />
         <div className="container header-inner">
           <NavLink to="/" className="brand" onClick={() => setNavOpen(false)}>
             <img src="/logo-series.png" alt="سلسلة زدني علمًا وخلقًا" />
@@ -15,6 +22,7 @@ export function Layout() {
             type="button"
             className="nav-toggle"
             aria-label="القائمة"
+            aria-expanded={navOpen}
             onClick={() => setNavOpen((v) => !v)}
           >
             ☰
@@ -31,14 +39,14 @@ export function Layout() {
               </NavLink>
             </li>
             <li>
-              <NavLink to="/#about" onClick={() => setNavOpen(false)}>
+              <a href="/#about" onClick={() => setNavOpen(false)}>
                 عن السلسلة
-              </NavLink>
+              </a>
             </li>
             <li>
-              <NavLink to="/#contact" onClick={() => setNavOpen(false)}>
+              <a href="/#contact" onClick={() => setNavOpen(false)}>
                 تواصل
-              </NavLink>
+              </a>
             </li>
           </ul>
         </div>
@@ -46,6 +54,7 @@ export function Layout() {
       <main>
         <Outlet />
       </main>
+      <ContactFab />
       <footer className="site-footer">
         <div className="container footer-grid">
           <div>
@@ -61,7 +70,12 @@ export function Layout() {
               <NavLink to="/books">مكتبة الكتب</NavLink>
             </p>
             <p>
-              <a href="tel:0968346818">مشرف السلسلة: 0968346818</a>
+              <a href={SUPERVISOR_PHONE_TEL}>مشرف السلسلة: {SUPERVISOR_PHONE_DISPLAY}</a>
+            </p>
+            <p>
+              <a href={SUPERVISOR_WHATSAPP} target="_blank" rel="noopener noreferrer">
+                مراسلة واتساب
+              </a>
             </p>
           </div>
         </div>

@@ -90,7 +90,7 @@ export function BookDetailPage() {
                 </a>
               )}
               <a className="btn btn-ghost" href="tel:0968346818">
-                استفسار: 0968346818
+                استفسار هاتفي
               </a>
             </div>
           </div>

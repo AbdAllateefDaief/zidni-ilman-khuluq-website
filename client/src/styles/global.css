@@ -466,11 +466,121 @@ img {
   margin-bottom: 1rem;
 }
 
+.header-gold-line {
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--gold) 20%,
+    var(--gold-light) 50%,
+    var(--gold) 80%,
+    transparent 100%
+  );
+}
+
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+}
+
+.value-card {
+  background: var(--white);
+  border: 1px solid rgba(122, 28, 46, 0.1);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.value-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+
+.value-icon {
+  font-size: 1.75rem;
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.value-card h3 {
+  margin: 0 0 0.5rem;
+  color: var(--maroon-deep);
+  font-size: 1.05rem;
+}
+
+.value-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.fade-up {
+  animation: fadeUp 0.8s ease both;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.contact-fab {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.fab-btn {
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+
+.fab-btn:hover {
+  transform: scale(1.03);
+}
+
+.fab-wa {
+  background: #25d366;
+  color: #fff;
+}
+
+.fab-call {
+  background: var(--white);
+  color: var(--maroon-deep);
+  border: 2px solid var(--maroon);
+}
+
+.hero-grid > div:first-child {
+  animation: fadeUp 0.9s ease both;
+}
+
 @media (max-width: 900px) {
   .hero-grid,
   .footer-grid,
-  .stats-row {
+  .stats-row,
+  .values-grid {
     grid-template-columns: 1fr;
+  }
+
+  .values-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .nav-toggle {

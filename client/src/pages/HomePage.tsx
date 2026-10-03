@@ -3,6 +3,11 @@ import { Link } from "react-router-dom";
 import { fetchBooks, fetchSettings } from "../api/client";
 import type { Book, SiteSettings } from "../types";
 import { BookCard } from "../components/BookCard";
+import {
+  SUPERVISOR_PHONE_DISPLAY,
+  SUPERVISOR_PHONE_TEL,
+  SUPERVISOR_WHATSAPP,
+} from "../lib/contact";
 
 const DEFAULT_ABOUT =
   "تتخصَّصُ بالمستويات الأولى من كلِّ علمٍ من العلوم الشرعيَّةِ والعربيَّة، تهدفُ لبناء شخصيَّةِ الطَّالبِ بأسلوبٍ سهلٍ مبسَّطٍ وعلميٍّ متكامِلٍ. وقد قامَتْ لجانٌ مُتخصِّصةٌ من أهلِ الخبرةِ بصياغةِ وتأليفِ كلِّ كتابٍ من كُتُبِ السِّلسلةِ بدقَّةٍ وإتقانٍ، سائلين المولى سُبحانه الإخلاصَ والقَبولَ.";
@@ -75,6 +80,28 @@ export function HomePage() {
           <p className="section-lead" style={{ marginTop: "1rem" }}>
             وأن يجزيَ خيرًا كلَّ من ساهم في تأليف كُتُب السِّلسلة ونشرِها.
           </p>
+          <div className="values-grid fade-up">
+            <article className="value-card">
+              <span className="value-icon">📚</span>
+              <h3>علوم شرعية</h3>
+              <p>المستويات الأولى من كل علم، بمنهج متدرّج يُهيّئ الطالب للتخصّص.</p>
+            </article>
+            <article className="value-card">
+              <span className="value-icon">🖋️</span>
+              <h3>لغة عربية</h3>
+              <p>أسس اللغة والقراءة والفهم بأسلوب يناسب المرحلة التعليمية الأولى.</p>
+            </article>
+            <article className="value-card">
+              <span className="value-icon">🕌</span>
+              <h3>خلق وسلوك</h3>
+              <p>قيم عملية تُمارَس في الحياة اليومية، لا تُحفظ فقط في الدفتر.</p>
+            </article>
+            <article className="value-card">
+              <span className="value-icon">✍️</span>
+              <h3>إتقان وتأليف</h3>
+              <p>لجان متخصصة من أهل الخبرة صاغت كل كتاب بدقة وعناية فائقة.</p>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -120,9 +147,19 @@ export function HomePage() {
             <p className="section-lead">
               للاستفسار عن الكتب، التوزيع، أو التطبيقات المصاحبة:
             </p>
-            <a className="btn btn-gold" href={`tel:${phone}`} style={{ width: "fit-content" }}>
-              📞 {phone}
-            </a>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
+              <a className="btn btn-gold" href={SUPERVISOR_PHONE_TEL}>
+                📞 {phone || SUPERVISOR_PHONE_DISPLAY}
+              </a>
+              <a
+                className="btn btn-primary"
+                href={SUPERVISOR_WHATSAPP}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                واتساب المشرف
+              </a>
+            </div>
           </div>
         </div>
       </section>

@@ -30,7 +30,7 @@ export function AdminLoginPage() {
     <div className="admin-layout pattern-bg">
       <div className="admin-panel">
         <div className="glass-card" style={{ maxWidth: 420, margin: "3rem auto", padding: "2rem" }}>
-          <img src="/logo-series.png" alt="" style={{ height: 48, marginBottom: "1rem" }} />
+          <img src="/logo-square.jpg" alt="" style={{ height: 56, borderRadius: 8, marginBottom: "1rem" }} />
           <h1 style={{ fontFamily: "var(--font-serif)", color: "var(--maroon-deep)", marginTop: 0 }}>
             لوحة الإدارة
           </h1>

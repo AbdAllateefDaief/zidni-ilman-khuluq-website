@@ -38,7 +38,7 @@ export function BookDetailPage() {
   return (
     <section className="section pattern-bg">
       <div className="container">
-        <Link to="/books" style={{ color: "var(--maroon)", fontWeight: 700 }}>
+        <Link to="/books" style={{ color: "var(--brand)", fontWeight: 700 }}>
           ← جميع الكتب
         </Link>
         <div

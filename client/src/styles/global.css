@@ -1,21 +1,26 @@
 :root {
-  --maroon: #7a1c2e;
-  --maroon-deep: #5c1220;
-  --maroon-soft: rgba(122, 28, 46, 0.08);
-  --gold: #c9a962;
-  --gold-light: #e8d5a3;
-  --cream: #faf6ef;
-  --cream-dark: #f0e8da;
-  --ink: #1c1410;
-  --muted: #6b5e56;
+  /* هوية بصرية: أخضر داكن + ذهبي رملي + كريم */
+  --brand: #004d40;
+  --brand-deep: #064646;
+  --brand-soft: rgba(0, 77, 64, 0.08);
+  --gold: #b59a6d;
+  --gold-light: #d9c79d;
+  --cream: #f5f2ea;
+  --cream-dark: #ebe4d6;
+  --ink: #1a2e2a;
+  --muted: #5c6b66;
   --white: #ffffff;
   --radius: 20px;
   --radius-sm: 12px;
-  --shadow: 0 24px 60px rgba(92, 18, 32, 0.12);
-  --shadow-soft: 0 8px 24px rgba(28, 20, 16, 0.06);
+  --shadow: 0 24px 60px rgba(6, 70, 70, 0.14);
+  --shadow-soft: 0 8px 24px rgba(26, 46, 42, 0.06);
   --font-sans: "Cairo", system-ui, sans-serif;
   --font-serif: "Amiri", "Times New Roman", serif;
-  --header-h: 88px;
+  --header-h: 84px;
+  /* توافق مع أنماط قديمة */
+  --maroon: var(--brand);
+  --maroon-deep: var(--brand-deep);
+  --maroon-soft: var(--brand-soft);
 }
 
 *,
@@ -67,7 +72,7 @@ img {
   inset: 0;
   z-index: -1;
   opacity: 0.35;
-  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%237a1c2e' fill-opacity='0.07'%3E%3Cpath d='M30 0l5 10 10 5-10 5-5 10-5-10-10-5 10-5z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23004d40' stroke-opacity='0.06' stroke-width='0.6'%3E%3Cpath d='M40 4l6 12 13 3-9 10 2 13-12-6-12 6 2-13-9-10 13-3z'/%3E%3C/g%3E%3C/svg%3E");
   pointer-events: none;
 }
 
@@ -152,9 +157,88 @@ img {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(250, 246, 239, 0.88);
+  background: rgba(245, 242, 234, 0.92);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(122, 28, 46, 0.08);
+  border-bottom: 1px solid rgba(0, 77, 64, 0.1);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.brand-logo-square {
+  height: 52px;
+  width: 52px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(6, 70, 70, 0.2);
+}
+
+.brand-name {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--brand-deep);
+  line-height: 1.3;
+  max-width: 14ch;
+}
+
+.hero-banner-section {
+  padding: 1.25rem 0 0;
+}
+
+.hero-banner-frame {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 2px solid var(--gold-light);
+}
+
+.hero-banner-frame::before,
+.hero-banner-frame::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.85;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.9), transparent);
+}
+
+.hero-banner-frame::before {
+  right: 0;
+  background: linear-gradient(270deg, rgba(255, 255, 255, 0.92), transparent);
+}
+
+.hero-banner-frame::after {
+  left: 0;
+}
+
+.hero-banner-img {
+  width: 100%;
+  max-height: min(42vh, 380px);
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.hero-tagline {
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+  color: var(--gold);
+  margin: 1.25rem auto 0;
+  letter-spacing: 0.02em;
+}
+
+.hero {
+  padding: clamp(2rem, 5vw, 3rem) 0 clamp(3rem, 8vw, 5rem);
+  overflow: hidden;
 }
 
 .header-inner {
@@ -200,11 +284,6 @@ img {
   font-size: 1.5rem;
   cursor: pointer;
   color: var(--maroon);
-}
-
-.hero {
-  padding: clamp(3rem, 8vw, 5rem) 0 clamp(4rem, 10vw, 7rem);
-  overflow: hidden;
 }
 
 .hero-grid {
@@ -281,6 +360,17 @@ img {
 
 .hero-logo-wrap img {
   width: min(320px, 70vw);
+}
+
+.hero-logo-square-wrap {
+  border-radius: var(--radius);
+  background: var(--brand-deep);
+  padding: 1.5rem;
+}
+
+.hero-logo-square-wrap img {
+  width: min(280px, 65vw);
+  border-radius: 8px;
 }
 
 @keyframes spinSlow {
@@ -385,10 +475,22 @@ img {
 }
 
 .site-footer {
-  background: var(--maroon-deep);
-  color: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(165deg, var(--brand-deep), var(--brand));
+  color: rgba(255, 255, 255, 0.92);
   padding: 3rem 0 2rem;
   margin-top: 4rem;
+  border-top: 3px solid var(--gold);
+}
+
+.footer-site-url {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--gold-light);
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+}
+
+.footer-site-url:hover {
+  color: var(--white);
 }
 
 .footer-grid {

@@ -8,6 +8,7 @@ import {
   SUPERVISOR_PHONE_TEL,
   SUPERVISOR_WHATSAPP,
 } from "../lib/contact";
+import { BANNER_HERO, LOGO_SQUARE, SITE_NAME, TAGLINE } from "../lib/brand";
 
 const DEFAULT_ABOUT =
   "تتخصَّصُ بالمستويات الأولى من كلِّ علمٍ من العلوم الشرعيَّةِ والعربيَّة، تهدفُ لبناء شخصيَّةِ الطَّالبِ بأسلوبٍ سهلٍ مبسَّطٍ وعلميٍّ متكامِلٍ. وقد قامَتْ لجانٌ مُتخصِّصةٌ من أهلِ الخبرةِ بصياغةِ وتأليفِ كلِّ كتابٍ من كُتُبِ السِّلسلةِ بدقَّةٍ وإتقانٍ، سائلين المولى سُبحانه الإخلاصَ والقَبولَ.";
@@ -26,13 +27,19 @@ export function HomePage() {
 
   return (
     <div className="pattern-bg">
+      <section className="hero-banner-section">
+        <div className="container">
+          <div className="hero-banner-frame">
+            <img className="hero-banner-img" src={BANNER_HERO} alt={SITE_NAME} />
+          </div>
+          <p className="hero-tagline">{TAGLINE}</p>
+        </div>
+      </section>
       <section className="hero">
         <div className="container hero-grid">
           <div>
-            <div className="hero-badge">✦ علوم شرعية وعربية — مستوى أول</div>
-            <h1>
-              سلسلة <span>زدني علمًا وخلقًا</span>
-            </h1>
+            <div className="hero-badge">✦ علوم شرعية وعربية — المستوى الأول</div>
+            <h1>{SITE_NAME}</h1>
             <p className="section-lead" style={{ maxWidth: "48ch" }}>
               منهج متكامل يبني عقل الطالب ويُهذّب سلوكه، بأسلوب علمي مبسّط
               يصلح للمدارس والمراكز والتعلّم المنزلي.
@@ -65,8 +72,8 @@ export function HomePage() {
           </div>
           <div className="hero-visual">
             <div className="hero-ornament" aria-hidden="true" />
-            <div className="hero-logo-wrap">
-              <img src="/logo-series.png" alt="شعار السلسلة" />
+            <div className="hero-logo-wrap hero-logo-square-wrap">
+              <img src={LOGO_SQUARE} alt="شعار السلسلة — كوفي مربّع" />
             </div>
           </div>
         </div>

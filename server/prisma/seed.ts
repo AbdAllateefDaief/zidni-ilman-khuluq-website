@@ -20,12 +20,12 @@ async function main() {
   await prisma.siteSettings.upsert({
     where: { id: 1 },
     update: {
-      supervisorPhone: "0968346818",
+      supervisorPhone: "+963968346818",
       aboutText: SERIES_ABOUT,
     },
     create: {
       id: 1,
-      supervisorPhone: "0968346818",
+      supervisorPhone: "+963968346818",
       aboutText: SERIES_ABOUT,
     },
   });

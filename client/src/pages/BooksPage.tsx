@@ -29,8 +29,8 @@ export function BooksPage() {
           </div>
         ) : (
           <div className="books-grid">
-            {books.map((b) => (
-              <BookCard key={b.id} book={b} />
+            {books.map((b, i) => (
+              <BookCard key={b.id} book={b} index={i} />
             ))}
           </div>
         )}

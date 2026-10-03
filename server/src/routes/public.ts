@@ -7,7 +7,7 @@ publicRouter.get("/settings", async (_req, res) => {
   const settings = await prisma.siteSettings.findUnique({ where: { id: 1 } });
   res.json(
     settings ?? {
-      supervisorPhone: "0968346818",
+      supervisorPhone: "+963968346818",
       aboutText: "",
     }
   );

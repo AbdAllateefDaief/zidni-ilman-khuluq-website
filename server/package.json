@@ -9,7 +9,9 @@
     "start": "node dist/index.js",
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "db:import-books": "tsx prisma/import-books.ts",
+    "db:update-descriptions": "tsx prisma/update-descriptions.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.5.0",

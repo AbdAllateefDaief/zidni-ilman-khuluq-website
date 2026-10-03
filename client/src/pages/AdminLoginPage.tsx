@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 
 export function AdminLoginPage() {
@@ -28,15 +29,18 @@ export function AdminLoginPage() {
 
   return (
     <div className="admin-layout pattern-bg">
-      <div className="admin-panel">
-        <div className="glass-card" style={{ maxWidth: 420, margin: "3rem auto", padding: "2rem" }}>
-          <img src="/logo-square.jpg" alt="" style={{ height: 56, borderRadius: 8, marginBottom: "1rem" }} />
-          <h1 style={{ fontFamily: "var(--font-serif)", color: "var(--maroon-deep)", marginTop: 0 }}>
-            لوحة الإدارة
-          </h1>
-          <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
-            إدارة الكتب، الأغلفة، وروابط Google Play
-          </p>
+      <div className="admin-panel admin-login-wrap">
+        <div className="glass-card admin-card admin-login-card">
+          <div className="admin-login-card__top">
+            <div className="admin-login-card__brand">
+              <img className="admin-login-card__logo" src="/logo-square.jpg" alt="" />
+              <div>
+                <h1>لوحة الإدارة</h1>
+              </div>
+            </div>
+            <ThemeToggle />
+          </div>
+          <p className="admin-login-card__sub">إدارة الكتب، الأغلفة، وروابط التطبيق</p>
           {error && <div className="error-banner">{error}</div>}
           <form className="form-grid" onSubmit={onSubmit}>
             <label>

@@ -1,38 +1,40 @@
 import { Link } from "react-router-dom";
+import { descriptionExcerpt } from "../lib/bookDescription";
 import type { Book } from "../types";
-import { mediaUrl } from "../api/client";
+import { BookMockup } from "./BookMockup";
+import { IconChevron, IconGooglePlayBrand } from "./Icons";
+import { Reveal } from "./Reveal";
 
-export function BookCard({ book }: { book: Book }) {
-  const cover = mediaUrl(book.coverFront);
-
+export function BookCard({ book, index = 0 }: { book: Book; index?: number }) {
   return (
-    <article className="book-card">
-      <div className="book-cover">
-        {cover ? (
-          <img src={cover} alt={`غلاف ${book.title}`} loading="lazy" />
-        ) : (
-          <span className="book-cover-placeholder">ز</span>
-        )}
-      </div>
-      <div className="book-body">
-        <h3>{book.title}</h3>
-        <p>{book.description}</p>
-        <div className="book-actions">
-          <Link className="btn btn-primary btn-sm" to={`/books/${book.slug}`}>
-            التفاصيل
-          </Link>
-          {book.googlePlayUrl && (
-            <a
-              className="btn btn-gold btn-sm"
-              href={book.googlePlayUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Google Play
-            </a>
-          )}
+    <Reveal delay={index * 0.06}>
+      <article className="book-card glass-panel glass-panel--book">
+        <Link className="book-card-mockup-zone" to={`/books/${book.slug}`} tabIndex={-1} aria-hidden="true">
+          <BookMockup book={book} variant="card" linkToDetail={false} />
+        </Link>
+        <div className="book-body">
+          <h3>{book.title}</h3>
+          <p>{descriptionExcerpt(book.description)}</p>
+          <div className={`book-actions${book.googlePlayUrl ? " book-actions--with-app" : ""}`}>
+            <Link className="btn btn-primary btn-sm book-actions__btn" to={`/books/${book.slug}`}>
+              التفاصيل
+              <IconChevron size={16} className="btn-arrow" />
+            </Link>
+            {book.googlePlayUrl && (
+              <a
+                className="btn btn-play btn-sm btn-play--card book-actions__btn"
+                href={book.googlePlayUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="رابط التطبيق على Google Play"
+              >
+                <IconGooglePlayBrand size={18} className="btn-play--card__glyph" aria-hidden="true" />
+                <span className="btn-play--card__label">رابط التطبيق</span>
+              </a>
+            )}
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </Reveal>
   );
 }

@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchBook, mediaUrl } from "../api/client";
 import type { Book } from "../types";
+import { BookDescription } from "../components/BookDescription";
+import { BookMockup } from "../components/BookMockup";
+import { IconChevron, IconGooglePlayBrand, IconPhone } from "../components/Icons";
+import { Reveal } from "../components/Reveal";
+import { SUPERVISOR_PHONE_TEL } from "../lib/contact";
+import { formatBookNumber } from "../lib/formatBookNumber";
 
 export function BookDetailPage() {
   const { slug } = useParams();
@@ -19,7 +25,10 @@ export function BookDetailPage() {
     return (
       <section className="section container">
         <p className="error-banner">{error}</p>
-        <Link to="/books">← العودة للكتب</Link>
+        <Link className="back-link" to="/books">
+          <IconChevron dir="right" size={18} />
+          العودة للكتب
+        </Link>
       </section>
     );
   }
@@ -32,68 +41,54 @@ export function BookDetailPage() {
     );
   }
 
-  const front = mediaUrl(book.coverFront);
-  const back = mediaUrl(book.coverBack);
+  const hasBack = Boolean(mediaUrl(book.coverBack));
 
   return (
     <section className="section pattern-bg">
       <div className="container">
-        <Link to="/books" style={{ color: "var(--brand)", fontWeight: 700 }}>
-          ← جميع الكتب
+        <Link className="back-link" to="/books">
+          <IconChevron dir="right" size={18} />
+          جميع الكتب
         </Link>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            gap: "2.5rem",
-            marginTop: "1.5rem",
-            alignItems: "start",
-          }}
-        >
-          <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-            {front && (
-              <img
-                src={front}
-                alt={`غلاف ${book.title}`}
-                style={{
-                  width: "min(240px, 45vw)",
-                  borderRadius: "var(--radius-sm)",
-                  boxShadow: "var(--shadow)",
-                }}
-              />
-            )}
-            {back && (
-              <img
-                src={back}
-                alt={`ظهر ${book.title}`}
-                style={{
-                  width: "min(240px, 45vw)",
-                  borderRadius: "var(--radius-sm)",
-                  boxShadow: "var(--shadow-soft)",
-                }}
-              />
-            )}
-          </div>
-          <div>
-            <span className="section-tag">كتاب #{book.sortOrder}</span>
+        <div className="book-detail-grid">
+          <Reveal>
+            <div className="book-detail-covers glass-panel">
+              <figure className="book-detail-cover-figure">
+                <BookMockup book={book} variant="detail" face="front" linkToDetail={false} />
+                <figcaption>الغلاف الأمامي</figcaption>
+              </figure>
+              {hasBack && (
+                <figure className="book-detail-cover-figure">
+                  <BookMockup book={book} variant="detail" face="back" linkToDetail={false} />
+                  <figcaption>الغلاف الخلفي</figcaption>
+                </figure>
+              )}
+            </div>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <span className="section-tag">الكتاب {formatBookNumber(book.sortOrder)}</span>
             <h1 className="section-title">{book.title}</h1>
-            <p style={{ color: "var(--muted)", whiteSpace: "pre-wrap" }}>{book.description}</p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1.5rem" }}>
+            <BookDescription text={book.description} />
+            <div className="hero-actions-row">
               {book.googlePlayUrl && (
                 <a
-                  className="btn btn-gold"
+                  className="btn btn-play"
                   href={book.googlePlayUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  تحميل التطبيق من Google Play
+                  <span className="btn-play__icon" aria-hidden="true">
+                    <IconGooglePlayBrand size={16} />
+                  </span>
+                  التطبيق على Google Play
                 </a>
               )}
-              <a className="btn btn-ghost" href="tel:0968346818">
+              <a className="btn btn-ghost" href={SUPERVISOR_PHONE_TEL}>
+                <IconPhone size={18} />
                 استفسار هاتفي
               </a>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

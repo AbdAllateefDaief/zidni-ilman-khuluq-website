@@ -7,5 +7,7 @@ server/prisma/dev.db
 server/prisma/dev.db-journal
 server/uploads/*
 !server/uploads/.gitkeep
+!server/uploads/books/
+!server/uploads/books/**
 *.log
 .DS_Store

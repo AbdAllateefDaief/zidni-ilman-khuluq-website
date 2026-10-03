@@ -1,8 +1,5 @@
-import {
-  SUPERVISOR_PHONE_DISPLAY,
-  SUPERVISOR_PHONE_TEL,
-  SUPERVISOR_WHATSAPP,
-} from "../lib/contact";
+import { SUPERVISOR_PHONE_TEL, SUPERVISOR_WHATSAPP } from "../lib/contact";
+import { IconPhone, IconWhatsappBrand } from "./Icons";
 
 export function ContactFab() {
   return (
@@ -12,12 +9,18 @@ export function ContactFab() {
         href={SUPERVISOR_WHATSAPP}
         target="_blank"
         rel="noopener noreferrer"
-        title="واتساب"
+        aria-label="مراسلة المشرف عبر واتساب"
       >
-        واتساب
+        <IconWhatsappBrand size={20} />
+        <span className="fab-label">واتساب</span>
       </a>
-      <a className="fab-btn fab-call" href={SUPERVISOR_PHONE_TEL} title="اتصال">
-        {SUPERVISOR_PHONE_DISPLAY}
+      <a
+        className="fab-btn fab-call"
+        href={SUPERVISOR_PHONE_TEL}
+        aria-label="اتصل بمشرف السلسلة"
+      >
+        <IconPhone size={19} />
+        <span className="fab-label">اتصل معنا</span>
       </a>
     </div>
   );

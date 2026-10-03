@@ -192,7 +192,7 @@ adminRouter.patch("/settings", async (req, res) => {
   const settings = await prisma.siteSettings.upsert({
     where: { id: 1 },
     update: parsed.data,
-    create: { id: 1, ...parsed.data, supervisorPhone: parsed.data.supervisorPhone ?? "0968346818" },
+    create: { id: 1, ...parsed.data, supervisorPhone: parsed.data.supervisorPhone ?? "+963968346818" },
   });
   res.json(settings);
 });

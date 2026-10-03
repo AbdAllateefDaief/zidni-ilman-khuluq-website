@@ -6,6 +6,7 @@ import {
   adminSaveBook,
   mediaUrl,
 } from "../api/client";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 import type { Book } from "../types";
 
@@ -36,6 +37,10 @@ export function AdminDashboardPage() {
   }, [load]);
 
   if (!token) return <Navigate to="/admin/login" replace />;
+
+  const publishedCount = books.filter((b) => b.published).length;
+  const draftCount = books.length - publishedCount;
+  const playCount = books.filter((b) => b.googlePlayUrl).length;
 
   function startEdit(book: Book) {
     setEditId(book.id);
@@ -94,16 +99,13 @@ export function AdminDashboardPage() {
   return (
     <div className="admin-layout">
       <div className="admin-panel">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
+        <div className="admin-toolbar">
           <div>
-            <h1 style={{ margin: 0, fontFamily: "var(--font-serif)", color: "var(--maroon-deep)" }}>
-              إدارة الكتب
-            </h1>
-            <p style={{ color: "var(--muted)", margin: "0.25rem 0 0" }}>
-              {books.length} / 12 كتاب — أضف الباقي مع الأغلفة والوصف
-            </p>
+            <h1>إدارة الكتب</h1>
+            <p>{books.length} / 12 كتاب — أضف الباقي مع الأغلفة والوصف</p>
           </div>
-          <div style={{ display: "flex", gap: "0.5rem" }}>
+          <div className="admin-toolbar__actions">
+            <ThemeToggle />
             <Link className="btn btn-ghost btn-sm" to="/">
               الموقع
             </Link>
@@ -113,9 +115,24 @@ export function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="glass-card" style={{ marginTop: "1.5rem", padding: "1.5rem" }}>
-          <h2 style={{ marginTop: 0 }}>{editId ? "تعديل كتاب" : "كتاب جديد"}</h2>
-          {message && <p style={{ color: "var(--maroon)", fontWeight: 700 }}>{message}</p>}
+        <div className="admin-stats" aria-label="ملخص المكتبة">
+          <div className="admin-stat glass-card">
+            <span className="admin-stat__value">{books.length}</span>
+            <span className="admin-stat__label">كتب مسجّلة</span>
+          </div>
+          <div className="admin-stat glass-card">
+            <span className="admin-stat__value">{publishedCount}</span>
+            <span className="admin-stat__label">منشور ({draftCount} مسودة)</span>
+          </div>
+          <div className="admin-stat glass-card">
+            <span className="admin-stat__value">{playCount}</span>
+            <span className="admin-stat__label">رابط التطبيق</span>
+          </div>
+        </div>
+
+        <div className="glass-card admin-card admin-card--form">
+          <h2>{editId ? "تعديل كتاب" : "كتاب جديد"}</h2>
+          {message && <div className="success-banner">{message}</div>}
           {error && <div className="error-banner">{error}</div>}
           <form className="form-grid" onSubmit={onSubmit}>
             <label>
@@ -142,12 +159,13 @@ export function AdminDashboardPage() {
               <textarea
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
+                rows={10}
                 required
                 minLength={10}
               />
             </label>
             <label>
-              رابط Google Play (اختياري)
+              رابط التطبيق (اختياري)
               <input
                 type="url"
                 placeholder="https://play.google.com/store/apps/..."
@@ -163,7 +181,7 @@ export function AdminDashboardPage() {
               غلاف — ظهر
               <input type="file" accept="image/*" onChange={(e) => setCoverBack(e.target.files?.[0] ?? null)} />
             </label>
-            <label style={{ flexDirection: "row", alignItems: "center", gap: "0.5rem" }}>
+            <label className="admin-check">
               <input
                 type="checkbox"
                 checked={form.published}
@@ -171,7 +189,7 @@ export function AdminDashboardPage() {
               />
               منشور على الموقع
             </label>
-            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            <div className="admin-form-actions">
               <button className="btn btn-primary" type="submit">
                 {editId ? "حفظ التعديلات" : "إضافة الكتاب"}
               </button>
@@ -184,14 +202,14 @@ export function AdminDashboardPage() {
           </form>
         </div>
 
-        <div style={{ marginTop: "2rem", overflowX: "auto" }}>
+        <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
               <tr>
                 <th>#</th>
                 <th>العنوان</th>
                 <th>غلاف</th>
-                <th>Play</th>
+                <th>رابط التطبيق</th>
                 <th>حالة</th>
                 <th></th>
               </tr>
@@ -199,24 +217,32 @@ export function AdminDashboardPage() {
             <tbody>
               {books.map((b) => (
                 <tr key={b.id}>
-                  <td>{b.sortOrder}</td>
-                  <td>{b.title}</td>
-                  <td>
+                  <td data-label="الترتيب">{b.sortOrder}</td>
+                  <td data-label="العنوان">{b.title}</td>
+                  <td data-label="الغلاف">
                     {mediaUrl(b.coverFront) ? (
-                      <img src={mediaUrl(b.coverFront)!} alt="" style={{ width: 40, borderRadius: 4 }} />
+                      <img className="admin-cover-thumb" src={mediaUrl(b.coverFront)!} alt="" />
                     ) : (
                       "—"
                     )}
                   </td>
-                  <td>{b.googlePlayUrl ? "✓" : "—"}</td>
-                  <td>{b.published ? "منشور" : "مسودة"}</td>
+                  <td data-label="رابط التطبيق">{b.googlePlayUrl ? "متوفر" : "—"}</td>
+                  <td data-label="الحالة">
+                    <span
+                      className={`admin-status ${b.published ? "admin-status--live" : "admin-status--draft"}`}
+                    >
+                      {b.published ? "منشور" : "مسودة"}
+                    </span>
+                  </td>
                   <td>
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => startEdit(b)}>
-                      تعديل
-                    </button>{" "}
-                    <button type="button" className="btn btn-sm" style={{ color: "#a00" }} onClick={() => onDelete(b.id)}>
-                      حذف
-                    </button>
+                    <div className="admin-row-actions">
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => startEdit(b)}>
+                        تعديل
+                      </button>
+                      <button type="button" className="btn btn-sm admin-delete" onClick={() => onDelete(b.id)}>
+                        حذف
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

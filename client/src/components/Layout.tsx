@@ -1,15 +1,112 @@
-import { Outlet, NavLink } from "react-router-dom";
-import { useState } from "react";
+import { Outlet, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { scrollToSection } from "../lib/scrollToSection";
 import { ContactFab } from "./ContactFab";
+import { ThemeToggle } from "./ThemeToggle";
+import { FooterDateTime } from "./FooterDateTime";
 import {
-  SUPERVISOR_PHONE_DISPLAY,
-  SUPERVISOR_PHONE_TEL,
-  SUPERVISOR_WHATSAPP,
-} from "../lib/contact";
-import { LOGO_SQUARE, SITE_NAME, SITE_URL, TAGLINE } from "../lib/brand";
+  IconFacebookBrand,
+  IconGlobe,
+  IconPhone,
+  IconTelegramBrand,
+  IconWhatsappBrand,
+} from "./Icons";
+import { SUPERVISOR_PHONE_TEL, SUPERVISOR_WHATSAPP } from "../lib/contact";
+import { LOGO_SQUARE, LOGO_TITLE, SITE_NAME, SITE_URL, TAGLINE } from "../lib/brand";
+import { SERIES_FACEBOOK, SERIES_TELEGRAM } from "../lib/social";
+
+const NAV = [
+  { id: "home", label: "الرئيسية" },
+  { id: "about", label: "حول السلسلة" },
+  { id: "books", label: "الكتب" },
+  { id: "contact", label: "تواصل" },
+] as const;
+
+type SectionId = (typeof NAV)[number]["id"];
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 export function Layout() {
   const [navOpen, setNavOpen] = useState(false);
+  const [active, setActive] = useState<SectionId>("home");
+  const { hash, pathname } = useLocation();
+  const navigate = useNavigate();
+  const scrollLock = useRef(false);
+
+  const lockScrollSpy = useCallback((ms = 700) => {
+    scrollLock.current = true;
+    window.setTimeout(() => {
+      scrollLock.current = false;
+    }, ms);
+  }, []);
+
+  const goToSection = useCallback(
+    (sectionId: SectionId, e?: MouseEvent) => {
+      e?.preventDefault();
+      setNavOpen(false);
+      setActive(sectionId);
+      lockScrollSpy();
+      const behavior = prefersReducedMotion() ? "auto" : "smooth";
+
+      if (sectionId === "home") {
+        if (pathname !== "/") navigate("/");
+        else window.scrollTo({ top: 0, behavior });
+        return;
+      }
+
+      const onHome = pathname === "/";
+      const needsHome = sectionId === "about" || sectionId === "books";
+      if (needsHome && !onHome) {
+        navigate(`/#${sectionId}`);
+        return;
+      }
+
+      scrollToSection(sectionId, behavior);
+    },
+    [lockScrollSpy, navigate, pathname]
+  );
+
+  useEffect(() => {
+    if (!hash || pathname !== "/") return;
+    const id = decodeURIComponent(hash.slice(1));
+    if (id !== "about" && id !== "books" && id !== "contact") return;
+    setActive(id);
+    lockScrollSpy(500);
+    const behavior = prefersReducedMotion() ? "auto" : "smooth";
+    const timer = window.setTimeout(() => scrollToSection(id, behavior), 80);
+    return () => window.clearTimeout(timer);
+  }, [hash, pathname, lockScrollSpy]);
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+    let frame = 0;
+    const update = () => {
+      if (scrollLock.current) return;
+      const marker = window.scrollY + 120;
+      let next: SectionId = "home";
+      for (const id of ["about", "books", "contact"] as const) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (top <= marker) next = id;
+      }
+      setActive(next);
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const late = window.setTimeout(onScroll, 400);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+      window.clearTimeout(late);
+    };
+  }, [pathname]);
 
   return (
     <>
@@ -18,39 +115,36 @@ export function Layout() {
         <div className="container header-inner">
           <NavLink to="/" className="brand" onClick={() => setNavOpen(false)}>
             <img className="brand-logo-square" src={LOGO_SQUARE} alt="" />
-            <span className="brand-name">{SITE_NAME}</span>
+            <img className="brand-wordmark" src={LOGO_TITLE} alt={SITE_NAME} />
           </NavLink>
-          <button
-            type="button"
-            className="nav-toggle"
-            aria-label="القائمة"
-            aria-expanded={navOpen}
-            onClick={() => setNavOpen((v) => !v)}
-          >
-            ☰
-          </button>
           <ul className={`nav-links ${navOpen ? "open" : ""}`}>
-            <li>
-              <NavLink to="/" end onClick={() => setNavOpen(false)}>
-                الرئيسية
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/books" onClick={() => setNavOpen(false)}>
-                الكتب
-              </NavLink>
-            </li>
-            <li>
-              <a href="/#about" onClick={() => setNavOpen(false)}>
-                عن السلسلة
-              </a>
-            </li>
-            <li>
-              <a href="/#contact" onClick={() => setNavOpen(false)}>
-                تواصل
-              </a>
-            </li>
+            {NAV.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={item.id === "home" ? "/" : `/#${item.id}`}
+                  className={pathname === "/" && active === item.id ? "is-active" : undefined}
+                  aria-current={pathname === "/" && active === item.id ? "true" : undefined}
+                  onClick={(e) => goToSection(item.id, e)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
           </ul>
+          <div className="header-actions">
+            <ThemeToggle />
+            <button
+              type="button"
+              className={`nav-toggle ${navOpen ? "is-open" : ""}`}
+              aria-label="القائمة"
+              aria-expanded={navOpen}
+              onClick={() => setNavOpen((v) => !v)}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+          </div>
         </div>
       </header>
       <main>
@@ -58,40 +152,119 @@ export function Layout() {
       </main>
       <ContactFab />
       <footer className="site-footer">
-        <div className="container footer-grid">
-          <div>
-            <img
-              src={LOGO_SQUARE}
-              alt=""
-              style={{ height: 72, width: 72, borderRadius: 10, objectFit: "cover" }}
-            />
-            <p style={{ marginTop: "1rem", opacity: 0.9, maxWidth: "42ch" }}>{TAGLINE}</p>
-            <p style={{ marginTop: "0.75rem" }}>
-              <a className="footer-site-url" href={SITE_URL} target="_blank" rel="noopener noreferrer">
-                www.zidnyscience.com
+        <div className="container">
+          <section className="footer-cta" id="contact" aria-labelledby="footer-cta-title">
+            <div className="footer-cta__text">
+              <h2 id="footer-cta-title" className="footer-cta__title">
+                لطلب أجزاء السلسلة أو إبداء الملاحظات، تواصلوا معنا
+              </h2>
+              <p className="footer-cta__sub">يسعد مشرف السلسلة باستقبال طلباتكم وملاحظاتكم.</p>
+            </div>
+            <div className="footer-cta__actions">
+              <a
+                className="footer-btn footer-btn--wa"
+                href={SUPERVISOR_WHATSAPP}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <IconWhatsappBrand size={22} />
+                <span>مراسلة عبر واتساب</span>
               </a>
-            </p>
+              <a
+                className="footer-btn footer-btn--call"
+                href={SUPERVISOR_PHONE_TEL}
+                aria-label="اتصل بمشرف السلسلة"
+              >
+                <IconPhone size={19} />
+                <span>اتصل معنا</span>
+              </a>
+            </div>
+          </section>
+
+          <div className="footer-grid">
+            <div className="footer-brand">
+              <img className="footer-logo" src={LOGO_SQUARE} alt="" />
+              <div>
+                <p className="footer-brand__name">{SITE_NAME}</p>
+                <p className="footer-tagline">{TAGLINE}</p>
+              </div>
+            </div>
+            <nav className="footer-links" aria-label="روابط سريعة">
+              <ul>
+                <li>
+                  <NavLink to="/" end>
+                    الرئيسية
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/books">مكتبة الكتب</NavLink>
+                </li>
+                <li>
+                  <a href="/#about" onClick={(e) => goToSection("about", e)}>
+                    حول السلسلة
+                  </a>
+                </li>
+                <li>
+                  <a className="footer-site-url" href={SITE_URL} target="_blank" rel="noopener noreferrer">
+                    www.zidnyscience.com
+                  </a>
+                </li>
+              </ul>
+            </nav>
           </div>
-          <div>
-            <p style={{ fontWeight: 800, marginBottom: "0.5rem", color: "#d9c79d" }}>
-              روابط
-            </p>
-            <p>
-              <NavLink to="/books">مكتبة الكتب</NavLink>
-            </p>
-            <p>
-              <a href={SUPERVISOR_PHONE_TEL}>مشرف السلسلة: {SUPERVISOR_PHONE_DISPLAY}</a>
-            </p>
-            <p>
-              <a href={SUPERVISOR_WHATSAPP} target="_blank" rel="noopener noreferrer">
-                مراسلة واتساب
+
+          <div className="footer-social" aria-label="قنوات السلسلة">
+            <p className="footer-social__label">تابعونا</p>
+            <div className="footer-social__links">
+              <a
+                className="footer-social__btn footer-social__btn--tg"
+                href={SERIES_TELEGRAM}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="تلغرام السلسلة"
+              >
+                <IconTelegramBrand size={22} />
               </a>
-            </p>
+              <a
+                className="footer-social__btn footer-social__btn--fb"
+                href={SERIES_FACEBOOK}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="صفحة فيسبوك السلسلة"
+              >
+                <IconFacebookBrand size={22} />
+              </a>
+              <a
+                className="footer-social__btn footer-social__btn--wa"
+                href={SUPERVISOR_WHATSAPP}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="واتساب مشرف السلسلة"
+              >
+                <IconWhatsappBrand size={22} />
+              </a>
+              <a
+                className="footer-social__btn footer-social__btn--web"
+                href={SITE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="الموقع الرسمي للسلسلة"
+              >
+                <IconGlobe size={22} />
+              </a>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <div className="footer-copy">
+              <p>
+                © {new Date().getFullYear()} {SITE_NAME} — سائلين المولى الإخلاص والقبول
+              </p>
+              <p className="footer-rights">حقوق الطبع والنشر محفوظة لمشرف السلسلة</p>
+            </div>
+            <FooterDateTime />
           </div>
         </div>
-        <p style={{ textAlign: "center", marginTop: "2rem", fontSize: "0.85rem", opacity: 0.75 }}>
-          © {new Date().getFullYear()} {SITE_NAME} — سائلين المولى الإخلاص والقبول
-        </p>
       </footer>
     </>
   );

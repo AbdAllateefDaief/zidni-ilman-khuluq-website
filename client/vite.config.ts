@@ -6,6 +6,7 @@ export default defineConfig({
   server: {
     host: true,
     open: true,
+    allowedHosts: true,
     proxy: {
       "/api": "http://localhost:4000",
       "/uploads": "http://localhost:4000",

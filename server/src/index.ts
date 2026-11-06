@@ -2,31 +2,46 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import multer from "multer";
 import rateLimit from "express-rate-limit";
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
+import { Prisma } from "@prisma/client";
+import { clientDist, uploadsDir } from "./lib/paths.js";
 import { publicRouter } from "./routes/public.js";
-import { adminRouter } from "./routes/admin.js";
+import { adminRouter, UploadRejectedError } from "./routes/admin.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
 const isProd = process.env.NODE_ENV === "production";
 const clientOrigin = process.env.CLIENT_ORIGIN ?? "http://localhost:5173";
-const clientDist = path.resolve(__dirname, "../../client/dist");
+
+const jwtSecret = process.env.JWT_SECRET ?? "";
+if (isProd && (jwtSecret.length < 32 || jwtSecret.startsWith("change-this"))) {
+  console.error("JWT_SECRET must be a private random value of at least 32 characters.");
+  process.exit(1);
+}
+
+// خلف نفق أو وكيل، حتى يحسب محدِّد المحاولات عنوان الزائر الحقيقي
+if (process.env.TRUST_PROXY) {
+  app.set("trust proxy", Number(process.env.TRUST_PROXY));
+}
 
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" },
+    contentSecurityPolicy: {
+      directives: {
+        "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        "font-src": ["'self'", "https://fonts.gstatic.com"],
+        "img-src": ["'self'", "data:", "blob:"],
+        // المعاينة عبر الشبكة المحلية تعمل على http
+        "upgrade-insecure-requests": null,
+      },
+    },
   })
 );
-app.use(
-  cors({
-    origin: isProd ? true : clientOrigin,
-    credentials: true,
-  })
-);
+app.use(cors({ origin: clientOrigin }));
 app.use(express.json({ limit: "1mb" }));
 
 app.use(
@@ -34,11 +49,12 @@ app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 20,
+    skipSuccessfulRequests: true,
     message: { error: "محاولات كثيرة، حاول لاحقًا" },
   })
 );
 
-app.use("/uploads", express.static(path.resolve("uploads")));
+app.use("/uploads", express.static(uploadsDir, { maxAge: "7d" }));
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, service: "zidni-series-api" });
@@ -46,21 +62,54 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api", publicRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "المسار غير موجود" });
+});
 
 if (isProd && fs.existsSync(clientDist)) {
-  app.use(express.static(clientDist));
+  app.use(
+    "/assets",
+    express.static(path.join(clientDist, "assets"), { immutable: true, maxAge: "1y" })
+  );
+  app.use(express.static(clientDist, { maxAge: "1d", index: false }));
   app.get("*", (req, res, next) => {
-    if (req.path.startsWith("/api") || req.path.startsWith("/uploads")) {
+    if (req.path.startsWith("/uploads")) {
       next();
       return;
     }
+    res.setHeader("Cache-Control", "no-cache");
     res.sendFile(path.join(clientDist, "index.html"));
   });
 }
 
-app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+function describeError(err: unknown): { status: number; message: string } | null {
+  if (err instanceof UploadRejectedError) return { status: 400, message: err.message };
+  if (err instanceof multer.MulterError) {
+    return err.code === "LIMIT_FILE_SIZE"
+      ? { status: 413, message: "حجم الصورة أكبر من 8 ميغابايت" }
+      : { status: 400, message: "تعذّر رفع الملف" };
+  }
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (err.code === "P2025") return { status: 404, message: "العنصر غير موجود" };
+    if (err.code === "P2002") return { status: 409, message: "يوجد كتاب بالرابط نفسه" };
+  }
+  const status = (err as { status?: number }).status;
+  if (status && status >= 400 && status < 500) return { status, message: "طلب غير صالح" };
+  return null;
+}
+
+app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+  const known = describeError(err);
+  if (known) {
+    res.status(known.status).json({ error: known.message });
+    return;
+  }
   console.error(err);
-  res.status(500).json({ error: err.message || "خطأ في الخادم" });
+  res.status(500).json({ error: "حدث خطأ في الخادم" });
 });
 
 app.listen(port, () => {

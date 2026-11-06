@@ -82,7 +82,7 @@ function Ensure-ShareServer {
   Stop-ListenersOnPort -Port $Port
   Start-Sleep -Seconds 1
 
-  $serverCmd = 'title Zidni Share (' + $Port + ') & set NODE_ENV=production& set PORT=' + $Port + '& npm run start --prefix server'
+  $serverCmd = 'title Zidni Share (' + $Port + ') & set NODE_ENV=production& set TRUST_PROXY=1& set PORT=' + $Port + '& npm run start --prefix server'
   Start-Process -FilePath "cmd.exe" -ArgumentList @("/k", $serverCmd) -WorkingDirectory $Root -WindowStyle Normal | Out-Null
 
   $deadline = (Get-Date).AddSeconds(60)

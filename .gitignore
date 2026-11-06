@@ -15,3 +15,4 @@ tools/cloudflared.exe
 tools/cf-tunnel.log
 tools/cf-stderr.log
 tools/LAST-SHARE-URL.txt
+backups/

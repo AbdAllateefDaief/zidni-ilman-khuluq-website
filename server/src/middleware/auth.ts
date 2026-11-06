@@ -20,7 +20,7 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction) {
   try {
     const secret = process.env.JWT_SECRET;
     if (!secret) throw new Error("JWT_SECRET missing");
-    req.admin = jwt.verify(token, secret) as AuthPayload;
+    req.admin = jwt.verify(token, secret, { algorithms: ["HS256"] }) as AuthPayload;
     next();
   } catch {
     return res.status(401).json({ error: "جلسة منتهية أو غير صالحة" });

@@ -1,33 +1,28 @@
-import { useEffect, useState } from "react";
-import { fetchBooks } from "../api/client";
-import type { Book } from "../types";
 import { BookCard } from "../components/BookCard";
+import { BooksEmpty, BooksError, BooksSkeleton } from "../components/BooksStates";
+import { SERIES_TOTAL } from "../lib/brand";
+import { formatPublishedCount } from "../lib/formatBookCount";
+import { useBooks } from "../lib/useBooks";
+import { usePageTitle } from "../lib/usePageTitle";
 
 export function BooksPage() {
-  const [books, setBooks] = useState<Book[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchBooks()
-      .then(setBooks)
-      .finally(() => setLoading(false));
-  }, []);
+  const { books, status, retry } = useBooks();
+  usePageTitle("مكتبة الكتب");
 
   return (
     <section className="section pattern-bg">
       <div className="container">
         <span className="section-tag">المكتبة الكاملة</span>
         <h1 className="section-title">كتب سلسلة زدني علمًا وخلقًا</h1>
-        <p className="section-lead" style={{ marginBottom: "2.5rem" }}>
-          {loading
-            ? "جاري التحميل…"
-            : `${books.length} كتاب منشور — الهدف 12 كتابًا في السلسلة الكاملة.`}
+        <p className="section-lead section-lead-bottom">
+          {status === "ready" && books.length > 0
+            ? `${formatPublishedCount(books.length)} من أصل ${SERIES_TOTAL} كتابًا في السلسلة الكاملة.`
+            : `تضم السلسلة الكاملة ${SERIES_TOTAL} كتابًا.`}
         </p>
-        {!loading && books.length === 0 ? (
-          <div className="glass-card" style={{ padding: "2rem" }}>
-            لا توجد كتب منشورة بعد. يمكن للمشرف نشرها من لوحة الإدارة.
-          </div>
-        ) : (
+        {status === "loading" && <BooksSkeleton count={9} />}
+        {status === "error" && <BooksError onRetry={retry} />}
+        {status === "ready" && books.length === 0 && <BooksEmpty />}
+        {status === "ready" && books.length > 0 && (
           <div className="books-grid">
             {books.map((b, i) => (
               <BookCard key={b.id} book={b} index={i} />

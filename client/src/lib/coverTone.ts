@@ -119,26 +119,20 @@ function load(src: string, edge: CoverEdge): Promise<CoverTone | null> {
 }
 
 export function useCoverTone(src: string | null, edge: CoverEdge = "right"): CoverTone | null {
-  const [tone, setTone] = useState<CoverTone | null>(() =>
-    src ? cache.get(toneKey(src, edge)) ?? null : null
-  );
+  const key = src ? toneKey(src, edge) : null;
+  const [loaded, setLoaded] = useState<{ key: string; tone: CoverTone | null } | null>(null);
 
   useEffect(() => {
-    if (!src) return;
-    const key = toneKey(src, edge);
-    const hit = cache.get(key);
-    if (hit) {
-      setTone(hit);
-      return;
-    }
+    if (!src || !key || cache.has(key)) return;
     let alive = true;
-    load(src, edge).then((t) => {
-      if (alive) setTone(t);
+    load(src, edge).then((tone) => {
+      if (alive) setLoaded({ key, tone });
     });
     return () => {
       alive = false;
     };
-  }, [src, edge]);
+  }, [src, edge, key]);
 
-  return src ? tone : null;
+  if (!key) return null;
+  return cache.get(key) ?? (loaded?.key === key ? loaded.tone : null);
 }

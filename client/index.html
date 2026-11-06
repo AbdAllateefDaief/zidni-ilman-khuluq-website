@@ -14,20 +14,18 @@
       href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <meta name="theme-color" content="#064646" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ar_AR" />
+    <meta property="og:site_name" content="سلسلة زدني علمًا وخلقًا" />
+    <meta property="og:title" content="سلسلة زدني علمًا وخلقًا" />
+    <meta
+      property="og:description"
+      content="المستويات الأولى من العلوم الشرعية والعربية لبناء شخصية الطالب."
+    />
+    <meta property="og:image" content="https://www.zidnyscience.com/banner-hero.jpg" />
     <title>سلسلة زدني علمًا وخلقًا</title>
-    <script>
-      try {
-        var saved = localStorage.getItem("zidni-theme");
-        var theme =
-          saved === "dark" || saved === "light"
-            ? saved
-            : matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
-        document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme = theme;
-      } catch (e) {}
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

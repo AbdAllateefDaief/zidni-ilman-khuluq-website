@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { fetchBooks, fetchSettings } from "../api/client";
-import type { Book, SiteSettings } from "../types";
+import { fetchSettings } from "../api/client";
+import type { SiteSettings } from "../types";
 import { BookCard } from "../components/BookCard";
+import { BooksEmpty, BooksError, BooksSkeleton } from "../components/BooksStates";
 import { HeroBooksShowcase } from "../components/HeroBooksShowcase";
 import { Reveal } from "../components/Reveal";
-import { BANNER_HERO, SITE_NAME, TAGLINE } from "../lib/brand";
+import { BANNER_HERO, SERIES_TOTAL, SITE_NAME, TAGLINE } from "../lib/brand";
 import { formatBookNumber } from "../lib/formatBookNumber";
+import { useBooks } from "../lib/useBooks";
+import { usePageTitle } from "../lib/usePageTitle";
 import {
   IconArch,
   IconOpenBook,
@@ -42,12 +45,12 @@ const DEFAULT_ABOUT =
   "تتخصَّصُ بالمستويات الأولى من كلِّ علمٍ من العلوم الشرعيَّةِ والعربيَّة، تهدفُ لبناء شخصيَّةِ الطَّالبِ بأسلوبٍ سهلٍ مبسَّطٍ وعلميٍّ متكامِلٍ. وقد قامَتْ لجانٌ مُتخصِّصةٌ من أهلِ الخبرةِ بصياغةِ وتأليفِ كلِّ كتابٍ من كُتُبِ السِّلسلةِ بدقَّةٍ وإتقانٍ، سائلين المولى سُبحانه الإخلاصَ والقَبولَ.";
 
 export function HomePage() {
-  const [books, setBooks] = useState<Book[]>([]);
+  const { books, status, retry } = useBooks();
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const reduceMotion = useReducedMotion();
+  usePageTitle();
 
   useEffect(() => {
-    fetchBooks().then(setBooks).catch(console.error);
     fetchSettings().then(setSettings).catch(console.error);
   }, []);
 
@@ -69,7 +72,14 @@ export function HomePage() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6 }}
           >
-            <img className="hero-banner-img" src={BANNER_HERO} alt={SITE_NAME} />
+            <img
+              className="hero-banner-img"
+              src={BANNER_HERO}
+              alt={`${SITE_NAME} — ${TAGLINE}`}
+              width={1024}
+              height={379}
+              fetchPriority="high"
+            />
           </motion.div>
           <motion.p
             className="hero-tagline"
@@ -82,7 +92,7 @@ export function HomePage() {
 
       <section className="hero">
         <div className="container hero-grid">
-          <HeroBooksShowcase books={books} />
+          <HeroBooksShowcase books={books} status={status} />
           <motion.div className="hero-grid__copy" {...heroText}>
             <div className="hero-badge">
               <IconStar8 size={16} />
@@ -106,11 +116,11 @@ export function HomePage() {
             </div>
             <div className="stats-row">
               <div className="stat-pill glass-card">
-                <strong>12</strong>
+                <strong>{SERIES_TOTAL}</strong>
                 <span>كتابًا في السلسلة</span>
               </div>
               <div className="stat-pill glass-card">
-                <strong>{books.length || "…"}</strong>
+                <strong>{status === "ready" ? books.length : status === "loading" ? "…" : "—"}</strong>
                 <span>منشور حاليًا</span>
               </div>
               <div className="stat-pill glass-card">
@@ -157,12 +167,13 @@ export function HomePage() {
             <span className="section-tag">المكتبة</span>
             <h2 className="section-title">كتب السلسلة</h2>
             <p className="section-lead section-lead-bottom">
-              {books.length > 0
-                ? "اطّلع على الكتب المنشورة. بعض الكتب يتوفّر لها تطبيق على Google Play."
-                : "سيتم عرض الكتب فور نشرها من لوحة الإدارة."}
+              اطّلع على الكتب المنشورة. بعض الكتب يتوفّر لها تطبيق على Google Play.
             </p>
           </Reveal>
-          {books.length > 0 ? (
+          {status === "loading" && <BooksSkeleton />}
+          {status === "error" && <BooksError onRetry={retry} />}
+          {status === "ready" && books.length === 0 && <BooksEmpty />}
+          {status === "ready" && books.length > 0 && (
             <>
               <div className="books-grid">
                 {books.slice(0, 6).map((b, i) => (
@@ -177,10 +188,6 @@ export function HomePage() {
                 </Reveal>
               )}
             </>
-          ) : (
-            <div className="glass-card empty-state">
-              <p>لا توجد كتب منشورة حاليًا. تأكد من تشغيل الخادم (API).</p>
-            </div>
           )}
         </div>
       </section>

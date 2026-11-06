@@ -1,50 +1,85 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { fetchBook, mediaUrl } from "../api/client";
+import { ApiError, fetchBook, mediaUrl } from "../api/client";
 import type { Book } from "../types";
 import { BookDescription } from "../components/BookDescription";
 import { BookMockup } from "../components/BookMockup";
-import { IconChevron, IconGooglePlayBrand, IconPhone } from "../components/Icons";
+import { IconChevron, IconGooglePlayBrand, IconPhone, IconWhatsappBrand } from "../components/Icons";
+import { PageLoader } from "../components/PageLoader";
 import { Reveal } from "../components/Reveal";
-import { SUPERVISOR_PHONE_TEL } from "../lib/contact";
+import { SUPERVISOR_PHONE_TEL, whatsappLink } from "../lib/contact";
 import { formatBookNumber } from "../lib/formatBookNumber";
+import { usePageTitle } from "../lib/usePageTitle";
+
+type LoadResult = { slug: string; book: Book | null; error: string; notFound: boolean };
 
 export function BookDetailPage() {
   const { slug } = useParams();
-  const [book, setBook] = useState<Book | null>(null);
-  const [error, setError] = useState("");
+  const [result, setResult] = useState<LoadResult | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!slug) return;
+    let alive = true;
     fetchBook(slug)
-      .then(setBook)
-      .catch((e: Error) => setError(e.message));
-  }, [slug]);
+      .then((book) => {
+        if (alive) setResult({ slug, book, error: "", notFound: false });
+      })
+      .catch((e: Error) => {
+        if (!alive) return;
+        const notFound = e instanceof ApiError && e.status === 404;
+        setResult({ slug, book: null, error: e.message, notFound });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [slug, attempt]);
 
-  if (error) {
+  // نتيجة كتاب سابق لا تُعرض لحظة الانتقال إلى كتاب آخر
+  const current = result?.slug === slug ? result : null;
+  const book = current?.book ?? null;
+  usePageTitle(book?.title ?? (current?.notFound ? "الكتاب غير موجود" : null));
+
+  if (current && !book) {
     return (
-      <section className="section container">
-        <p className="error-banner">{error}</p>
-        <Link className="back-link" to="/books">
-          <IconChevron dir="right" size={18} />
-          العودة للكتب
-        </Link>
+      <section className="section pattern-bg">
+        <div className="container">
+          <div className="state-card glass-card" role="alert">
+            <h1 className="state-card__title">
+              {current.notFound ? "الكتاب غير موجود" : "تعذّر تحميل الكتاب"}
+            </h1>
+            <p>{current.notFound ? "ربما تغيّر رابط الكتاب أو لم يُنشر بعد." : current.error}</p>
+            <div className="hero-actions-row state-card__actions">
+              {!current.notFound && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setResult(null);
+                    setAttempt((n) => n + 1);
+                  }}
+                >
+                  إعادة المحاولة
+                </button>
+              )}
+              <Link className="btn btn-ghost" to="/books">
+                العودة للكتب
+              </Link>
+            </div>
+          </div>
+        </div>
       </section>
     );
   }
 
   if (!book) {
-    return (
-      <section className="section container">
-        <p>جاري التحميل…</p>
-      </section>
-    );
+    return <PageLoader label="جاري تحميل الكتاب" />;
   }
 
   const hasBack = Boolean(mediaUrl(book.coverBack));
 
   return (
-    <section className="section pattern-bg">
+    <section className="section section--detail pattern-bg">
       <div className="container">
         <Link className="back-link" to="/books">
           <IconChevron dir="right" size={18} />
@@ -83,6 +118,15 @@ export function BookDetailPage() {
                   التطبيق على Google Play
                 </a>
               )}
+              <a
+                className="btn btn-whatsapp"
+                href={whatsappLink(`السلام عليكم، أرغب بالاستفسار عن كتاب «${book.title}»`)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <IconWhatsappBrand size={18} />
+                استفسار عبر واتساب
+              </a>
               <a className="btn btn-ghost" href={SUPERVISOR_PHONE_TEL}>
                 <IconPhone size={18} />
                 استفسار هاتفي

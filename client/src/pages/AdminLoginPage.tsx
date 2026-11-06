@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
+import { LOGO_SQUARE } from "../lib/brand";
+import { usePageTitle } from "../lib/usePageTitle";
 
 export function AdminLoginPage() {
   const { token, login } = useAuth();
@@ -10,6 +12,7 @@ export function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  usePageTitle("دخول الإدارة");
 
   if (token) return <Navigate to="/admin" replace />;
 
@@ -33,7 +36,7 @@ export function AdminLoginPage() {
         <div className="glass-card admin-card admin-login-card">
           <div className="admin-login-card__top">
             <div className="admin-login-card__brand">
-              <img className="admin-login-card__logo" src="/logo-square.jpg" alt="" />
+              <img className="admin-login-card__logo" src={LOGO_SQUARE} alt="" />
               <div>
                 <h1>لوحة الإدارة</h1>
               </div>
@@ -41,11 +44,21 @@ export function AdminLoginPage() {
             <ThemeToggle />
           </div>
           <p className="admin-login-card__sub">إدارة الكتب، الأغلفة، وروابط التطبيق</p>
-          {error && <div className="error-banner">{error}</div>}
+          {error && (
+            <div className="error-banner" role="alert">
+              {error}
+            </div>
+          )}
           <form className="form-grid" onSubmit={onSubmit}>
             <label>
               اسم المستخدم
-              <input value={username} onChange={(e) => setUsername(e.target.value)} required />
+              <input
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+                dir="ltr"
+                required
+              />
             </label>
             <label>
               كلمة المرور
@@ -53,6 +66,8 @@ export function AdminLoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                dir="ltr"
                 required
                 minLength={6}
               />
@@ -61,6 +76,9 @@ export function AdminLoginPage() {
               {loading ? "جاري الدخول…" : "دخول"}
             </button>
           </form>
+          <Link className="admin-login-card__back" to="/">
+            العودة إلى الموقع
+          </Link>
         </div>
       </div>
     </div>

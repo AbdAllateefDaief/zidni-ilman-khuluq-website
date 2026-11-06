@@ -1,22 +1,26 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { LOGO_SQUARE } from "../lib/brand";
+import type { LoadStatus } from "../lib/useBooks";
 import type { Book } from "../types";
 import { BookMockup } from "./BookMockup";
 import { IconChevron, IconStar8 } from "./Icons";
 
-const DESKTOP_VISIBLE = 5;
+const DESKTOP_VISIBLE = 4;
 const MOBILE_VISIBLE = 3;
-const MOBILE_MQ = "(max-width: 640px)";
+const MOBILE_MQ = "(max-width: 1100px)";
+const ITEM_GAP = 12;
 
 const SLIDE_EASE = [0.22, 1, 0.36, 1] as const;
 
 function useVisibleCount() {
-  const [count, setCount] = useState(DESKTOP_VISIBLE);
+  const [count, setCount] = useState(() =>
+    window.matchMedia(MOBILE_MQ).matches ? MOBILE_VISIBLE : DESKTOP_VISIBLE
+  );
 
   useEffect(() => {
     const mq = window.matchMedia(MOBILE_MQ);
     const sync = () => setCount(mq.matches ? MOBILE_VISIBLE : DESKTOP_VISIBLE);
-    sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
@@ -38,8 +42,8 @@ function itemMotion(
     return {
       opacity: 1,
       scale: 1,
-      rotate: reduceMotion ? 0 : offset * 3,
-      y: reduceMotion ? 0 : Math.abs(offset) * 3,
+      rotate: reduceMotion ? 0 : offset * 1.5,
+      y: reduceMotion ? 0 : Math.abs(offset) * 1.5,
       zIndex: 10 - Math.round(Math.abs(offset)),
     };
   }
@@ -64,23 +68,20 @@ function itemMotion(
   };
 }
 
-export function HeroBooksShowcase({ books }: { books: Book[] }) {
+export function HeroBooksShowcase({ books, status }: { books: Book[]; status: LoadStatus }) {
   const reduceMotion = useReducedMotion() ?? false;
   const visibleCount = useVisibleCount();
   const sorted = useMemo(
     () => [...books].sort((a, b) => a.sortOrder - b.sortOrder),
     [books]
   );
-  const [start, setStart] = useState(0);
+  const [requestedStart, setStart] = useState(0);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(120);
 
   const maxStart = Math.max(0, sorted.length - visibleCount);
   const canSlide = sorted.length > visibleCount;
-
-  useEffect(() => {
-    setStart((s) => Math.min(s, maxStart));
-  }, [maxStart]);
+  const start = Math.min(requestedStart, maxStart);
 
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
@@ -88,8 +89,7 @@ export function HeroBooksShowcase({ books }: { books: Book[] }) {
     if (!viewport || !firstItem) return;
 
     const measure = () => {
-      const gap = 12;
-      setStep(firstItem.offsetWidth + gap);
+      setStep(firstItem.offsetWidth + ITEM_GAP);
     };
 
     measure();
@@ -100,9 +100,16 @@ export function HeroBooksShowcase({ books }: { books: Book[] }) {
   }, [sorted.length, visibleCount]);
 
   if (sorted.length === 0) {
+    if (status === "loading") {
+      return (
+        <div className="hero-showcase hero-showcase--empty glass-card" role="status" aria-label="جاري تحميل الكتب">
+          <span className="page-loader__spinner" aria-hidden="true" />
+        </div>
+      );
+    }
     return (
       <div className="hero-showcase hero-showcase--empty glass-card">
-        <p>جاري تحميل الكتب…</p>
+        <img className="hero-showcase__logo" src={LOGO_SQUARE} alt="" />
       </div>
     );
   }
@@ -122,7 +129,7 @@ export function HeroBooksShowcase({ books }: { books: Book[] }) {
             className="hero-showcase__nav hero-showcase__nav--right"
             aria-label="الكتب التالية"
             disabled={start >= maxStart}
-            onClick={() => setStart((s) => Math.min(maxStart, s + 1))}
+            onClick={() => setStart(Math.min(maxStart, start + 1))}
           >
             <IconChevron dir="right" size={22} />
           </button>
@@ -133,16 +140,18 @@ export function HeroBooksShowcase({ books }: { books: Book[] }) {
           <div className="hero-showcase__viewport" ref={viewportRef}>
             {sorted.map((book, i) => {
               const vis = itemMotion(i, start, visibleCount, reduceMotion);
+              const onStage = i >= start && i < start + visibleCount;
               // نقص المسافة عن الحافة اليمنى = الكتاب القادم من اليسار يتحرك يميناً ويظهر
               const fromRight = (i - start) * step;
               return (
                 <motion.div
                   key={book.id}
                   className="hero-showcase__item"
+                  inert={!onStage}
                   style={{
                     transformOrigin: "50% 100%",
                     zIndex: vis.zIndex,
-                    pointerEvents: vis.opacity < 0.15 ? "none" : undefined,
+                    pointerEvents: onStage ? undefined : "none",
                   } as CSSProperties}
                   animate={{
                     right: fromRight,
@@ -166,7 +175,7 @@ export function HeroBooksShowcase({ books }: { books: Book[] }) {
             className="hero-showcase__nav hero-showcase__nav--left"
             aria-label="الكتب السابقة"
             disabled={start <= 0}
-            onClick={() => setStart((s) => Math.max(0, s - 1))}
+            onClick={() => setStart(Math.max(0, start - 1))}
           >
             <IconChevron dir="left" size={22} />
           </button>

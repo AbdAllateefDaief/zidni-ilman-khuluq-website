@@ -4,16 +4,20 @@ import {
   adminDeleteBook,
   adminFetchBooks,
   adminSaveBook,
+  ApiError,
   mediaUrl,
 } from "../api/client";
+import { PageLoader } from "../components/PageLoader";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
+import { SERIES_TOTAL } from "../lib/brand";
+import { usePageTitle } from "../lib/usePageTitle";
 import type { Book } from "../types";
 
 const emptyForm = {
   title: "",
   description: "",
-  sortOrder: "1",
+  sortOrder: "",
   googlePlayUrl: "",
   published: true,
 };
@@ -21,26 +25,52 @@ const emptyForm = {
 export function AdminDashboardPage() {
   const { token, logout } = useAuth();
   const [books, setBooks] = useState<Book[]>([]);
+  const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(emptyForm);
   const [editId, setEditId] = useState<number | null>(null);
   const [coverFront, setCoverFront] = useState<File | null>(null);
   const [coverBack, setCoverBack] = useState<File | null>(null);
+  const [fileInputsKey, setFileInputsKey] = useState(0);
+  const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  usePageTitle("إدارة الكتب");
+
+  const showError = useCallback(
+    (err: unknown, fallback: string) => {
+      if (err instanceof ApiError && err.status === 401) {
+        logout();
+        return;
+      }
+      setError(err instanceof Error ? err.message : fallback);
+    },
+    [logout]
+  );
 
   const load = useCallback(() => {
-    adminFetchBooks().then(setBooks).catch(console.error);
-  }, []);
+    return adminFetchBooks()
+      .then(setBooks)
+      .catch((err: unknown) => showError(err, "تعذّر تحميل الكتب"))
+      .finally(() => setLoading(false));
+  }, [showError]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    if (token) void load();
+  }, [load, token]);
 
   if (!token) return <Navigate to="/admin/login" replace />;
 
   const publishedCount = books.filter((b) => b.published).length;
   const draftCount = books.length - publishedCount;
   const playCount = books.filter((b) => b.googlePlayUrl).length;
+  const nextOrder = books.reduce((max, b) => Math.max(max, b.sortOrder), 0) + 1;
+  const editingBook = books.find((b) => b.id === editId) ?? null;
+
+  function clearFiles() {
+    setCoverFront(null);
+    setCoverBack(null);
+    setFileInputsKey((k) => k + 1);
+  }
 
   function startEdit(book: Book) {
     setEditId(book.id);
@@ -51,28 +81,31 @@ export function AdminDashboardPage() {
       googlePlayUrl: book.googlePlayUrl ?? "",
       published: book.published,
     });
-    setCoverFront(null);
-    setCoverBack(null);
+    clearFiles();
+    setError("");
+    setMessage("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function resetForm() {
     setEditId(null);
     setForm(emptyForm);
-    setCoverFront(null);
-    setCoverBack(null);
+    clearFiles();
   }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (saving) return;
     setError("");
     setMessage("");
+    setSaving(true);
     const data = new FormData();
     data.append("title", form.title);
     data.append("description", form.description);
-    data.append("sortOrder", form.sortOrder);
+    data.append("sortOrder", form.sortOrder || String(nextOrder));
     data.append("published", String(form.published));
-    if (form.googlePlayUrl) data.append("googlePlayUrl", form.googlePlayUrl);
+    // يُرسل فارغًا أيضًا حتى يمكن حذف رابط سابق
+    data.append("googlePlayUrl", form.googlePlayUrl.trim());
     if (coverFront) data.append("coverFront", coverFront);
     if (coverBack) data.append("coverBack", coverBack);
 
@@ -80,19 +113,25 @@ export function AdminDashboardPage() {
       await adminSaveBook(data, editId ?? undefined);
       setMessage(editId ? "تم تحديث الكتاب" : "تمت إضافة الكتاب");
       resetForm();
-      load();
+      await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "خطأ");
+      showError(err, "تعذّر حفظ الكتاب");
+    } finally {
+      setSaving(false);
     }
   }
 
-  async function onDelete(id: number) {
-    if (!confirm("حذف هذا الكتاب؟")) return;
+  async function onDelete(book: Book) {
+    if (!confirm(`حذف كتاب «${book.title}» نهائيًا؟`)) return;
+    setError("");
+    setMessage("");
     try {
-      await adminDeleteBook(id);
-      load();
+      await adminDeleteBook(book.id);
+      if (editId === book.id) resetForm();
+      setMessage("تم حذف الكتاب");
+      await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذّر الحذف");
+      showError(err, "تعذّر الحذف");
     }
   }
 
@@ -102,7 +141,9 @@ export function AdminDashboardPage() {
         <div className="admin-toolbar">
           <div>
             <h1>إدارة الكتب</h1>
-            <p>{books.length} / 12 كتاب — أضف الباقي مع الأغلفة والوصف</p>
+            <p>
+              {books.length} من {SERIES_TOTAL} كتابًا مسجّلة
+            </p>
           </div>
           <div className="admin-toolbar__actions">
             <ThemeToggle />
@@ -131,9 +172,17 @@ export function AdminDashboardPage() {
         </div>
 
         <div className="glass-card admin-card admin-card--form">
-          <h2>{editId ? "تعديل كتاب" : "كتاب جديد"}</h2>
-          {message && <div className="success-banner">{message}</div>}
-          {error && <div className="error-banner">{error}</div>}
+          <h2>{editingBook ? `تعديل: ${editingBook.title}` : "كتاب جديد"}</h2>
+          {message && (
+            <div className="success-banner" role="status">
+              {message}
+            </div>
+          )}
+          {error && (
+            <div className="error-banner" role="alert">
+              {error}
+            </div>
+          )}
           <form className="form-grid" onSubmit={onSubmit}>
             <label>
               عنوان الكتاب
@@ -141,17 +190,18 @@ export function AdminDashboardPage() {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 required
+                minLength={2}
               />
             </label>
             <label>
-              الترتيب (1–12)
+              الترتيب
               <input
                 type="number"
                 min={1}
-                max={12}
+                max={999}
+                placeholder={String(nextOrder)}
                 value={form.sortOrder}
                 onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
-                required
               />
             </label>
             <label>
@@ -168,6 +218,7 @@ export function AdminDashboardPage() {
               رابط التطبيق (اختياري)
               <input
                 type="url"
+                dir="ltr"
                 placeholder="https://play.google.com/store/apps/..."
                 value={form.googlePlayUrl}
                 onChange={(e) => setForm({ ...form, googlePlayUrl: e.target.value })}
@@ -175,11 +226,33 @@ export function AdminDashboardPage() {
             </label>
             <label>
               غلاف — واجهة
-              <input type="file" accept="image/*" onChange={(e) => setCoverFront(e.target.files?.[0] ?? null)} />
+              <input
+                key={`front-${fileInputsKey}`}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                onChange={(e) => setCoverFront(e.target.files?.[0] ?? null)}
+              />
+              {editingBook?.coverFront && (
+                <span className="form-current-cover">
+                  <img src={mediaUrl(editingBook.coverFront)!} alt="" />
+                  الغلاف الحالي — يبقى إن لم تختر صورة جديدة
+                </span>
+              )}
             </label>
             <label>
               غلاف — ظهر
-              <input type="file" accept="image/*" onChange={(e) => setCoverBack(e.target.files?.[0] ?? null)} />
+              <input
+                key={`back-${fileInputsKey}`}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                onChange={(e) => setCoverBack(e.target.files?.[0] ?? null)}
+              />
+              {editingBook?.coverBack && (
+                <span className="form-current-cover">
+                  <img src={mediaUrl(editingBook.coverBack)!} alt="" />
+                  الغلاف الحالي — يبقى إن لم تختر صورة جديدة
+                </span>
+              )}
             </label>
             <label className="admin-check">
               <input
@@ -190,11 +263,11 @@ export function AdminDashboardPage() {
               منشور على الموقع
             </label>
             <div className="admin-form-actions">
-              <button className="btn btn-primary" type="submit">
-                {editId ? "حفظ التعديلات" : "إضافة الكتاب"}
+              <button className="btn btn-primary" type="submit" disabled={saving}>
+                {saving ? "جاري الحفظ…" : editId ? "حفظ التعديلات" : "إضافة الكتاب"}
               </button>
               {editId && (
-                <button type="button" className="btn btn-ghost" onClick={resetForm}>
+                <button type="button" className="btn btn-ghost" onClick={resetForm} disabled={saving}>
                   إلغاء
                 </button>
               )}
@@ -203,51 +276,59 @@ export function AdminDashboardPage() {
         </div>
 
         <div className="admin-table-wrap">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>العنوان</th>
-                <th>غلاف</th>
-                <th>رابط التطبيق</th>
-                <th>حالة</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {books.map((b) => (
-                <tr key={b.id}>
-                  <td data-label="الترتيب">{b.sortOrder}</td>
-                  <td data-label="العنوان">{b.title}</td>
-                  <td data-label="الغلاف">
-                    {mediaUrl(b.coverFront) ? (
-                      <img className="admin-cover-thumb" src={mediaUrl(b.coverFront)!} alt="" />
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td data-label="رابط التطبيق">{b.googlePlayUrl ? "متوفر" : "—"}</td>
-                  <td data-label="الحالة">
-                    <span
-                      className={`admin-status ${b.published ? "admin-status--live" : "admin-status--draft"}`}
-                    >
-                      {b.published ? "منشور" : "مسودة"}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="admin-row-actions">
-                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => startEdit(b)}>
-                        تعديل
-                      </button>
-                      <button type="button" className="btn btn-sm admin-delete" onClick={() => onDelete(b.id)}>
-                        حذف
-                      </button>
-                    </div>
-                  </td>
+          {loading ? (
+            <PageLoader inline label="جاري تحميل الكتب" />
+          ) : books.length === 0 ? (
+            <div className="state-card glass-card">
+              <p>لا توجد كتب بعد. أضف أول كتاب من النموذج أعلاه.</p>
+            </div>
+          ) : (
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">العنوان</th>
+                  <th scope="col">غلاف</th>
+                  <th scope="col">رابط التطبيق</th>
+                  <th scope="col">حالة</th>
+                  <th scope="col" aria-label="إجراءات"></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {books.map((b) => (
+                  <tr key={b.id} className={b.id === editId ? "is-editing" : undefined}>
+                    <td data-label="الترتيب">{b.sortOrder}</td>
+                    <td data-label="العنوان">{b.title}</td>
+                    <td data-label="الغلاف">
+                      {mediaUrl(b.coverFront) ? (
+                        <img className="admin-cover-thumb" src={mediaUrl(b.coverFront)!} alt="" loading="lazy" />
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td data-label="رابط التطبيق">{b.googlePlayUrl ? "متوفر" : "—"}</td>
+                    <td data-label="الحالة">
+                      <span
+                        className={`admin-status ${b.published ? "admin-status--live" : "admin-status--draft"}`}
+                      >
+                        {b.published ? "منشور" : "مسودة"}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="admin-row-actions">
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => startEdit(b)}>
+                          تعديل
+                        </button>
+                        <button type="button" className="btn btn-sm admin-delete" onClick={() => onDelete(b)}>
+                          حذف
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
     </div>

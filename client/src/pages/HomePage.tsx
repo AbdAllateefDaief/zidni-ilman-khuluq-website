@@ -82,7 +82,8 @@ export function HomePage() {
 
       <section className="hero">
         <div className="container hero-grid">
-          <motion.div {...heroText}>
+          <HeroBooksShowcase books={books} />
+          <motion.div className="hero-grid__copy" {...heroText}>
             <div className="hero-badge">
               <IconStar8 size={16} />
               علوم شرعية وعربية — المستوى الأول
@@ -118,7 +119,6 @@ export function HomePage() {
               </div>
             </div>
           </motion.div>
-          <HeroBooksShowcase books={books} />
         </div>
       </section>
 

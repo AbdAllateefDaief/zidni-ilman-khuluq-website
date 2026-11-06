@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import {
   adminDeleteBook,
   adminFetchBooks,
@@ -8,7 +8,7 @@ import {
   mediaUrl,
 } from "../api/client";
 import { PageLoader } from "../components/PageLoader";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { AdminToolbar } from "../components/AdminToolbar";
 import { useAuth } from "../context/AuthContext";
 import { SERIES_TOTAL } from "../lib/brand";
 import { usePageTitle } from "../lib/usePageTitle";
@@ -138,23 +138,10 @@ export function AdminDashboardPage() {
   return (
     <div className="admin-layout">
       <div className="admin-panel">
-        <div className="admin-toolbar">
-          <div>
-            <h1>إدارة الكتب</h1>
-            <p>
-              {books.length} من {SERIES_TOTAL} كتابًا مسجّلة
-            </p>
-          </div>
-          <div className="admin-toolbar__actions">
-            <ThemeToggle />
-            <Link className="btn btn-ghost btn-sm" to="/">
-              الموقع
-            </Link>
-            <button type="button" className="btn btn-primary btn-sm" onClick={logout}>
-              خروج
-            </button>
-          </div>
-        </div>
+        <AdminToolbar
+          title="إدارة الكتب"
+          subtitle={`${books.length} من ${SERIES_TOTAL} كتابًا مسجّلة`}
+        />
 
         <div className="admin-stats" aria-label="ملخص المكتبة">
           <div className="admin-stat glass-card">

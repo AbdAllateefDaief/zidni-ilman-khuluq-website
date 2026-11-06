@@ -12,6 +12,14 @@ export type Book = {
   updatedAt: string;
 };
 
+export type AdminAccount = {
+  id: number;
+  username: string;
+  role: "owner" | "admin";
+  active: boolean;
+  createdAt: string;
+};
+
 export type SiteSettings = {
   supervisorPhone: string;
   aboutText: string;

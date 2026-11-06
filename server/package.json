@@ -10,6 +10,7 @@
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
+    "admin:owner": "tsx prisma/create-owner.ts",
     "db:import-books": "tsx prisma/import-books.ts",
     "db:update-descriptions": "tsx prisma/update-descriptions.ts"
   },

@@ -11,6 +11,9 @@ model Admin {
   id           Int      @id @default(autoincrement())
   username     String   @unique
   passwordHash String
+  role         String   @default("admin")
+  active       Boolean  @default(true)
+  tokenVersion Int      @default(0)
   createdAt    DateTime @default(now())
 }
 

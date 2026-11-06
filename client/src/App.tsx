@@ -20,6 +20,12 @@ const AdminLoginPage = lazy(() =>
 const AdminDashboardPage = lazy(() =>
   import("./pages/AdminDashboardPage").then((m) => ({ default: m.AdminDashboardPage }))
 );
+const AdminTeamPage = lazy(() =>
+  import("./pages/AdminTeamPage").then((m) => ({ default: m.AdminTeamPage }))
+);
+const AdminAccountPage = lazy(() =>
+  import("./pages/AdminAccountPage").then((m) => ({ default: m.AdminAccountPage }))
+);
 
 export default function App() {
   return (
@@ -37,6 +43,8 @@ export default function App() {
               </Route>
               <Route path="admin/login" element={<AdminLoginPage />} />
               <Route path="admin" element={<AdminDashboardPage />} />
+              <Route path="admin/team" element={<AdminTeamPage />} />
+              <Route path="admin/account" element={<AdminAccountPage />} />
             </Routes>
           </Suspense>
         </ErrorBoundary>

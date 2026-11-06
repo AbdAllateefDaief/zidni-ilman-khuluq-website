@@ -1,4 +1,4 @@
-import type { Book, SiteSettings } from "../types";
+import type { AdminAccount, Book, SiteSettings } from "../types";
 
 const TOKEN_KEY = "zidni_admin_token";
 
@@ -59,7 +59,53 @@ export async function adminLogin(username: string, password: string) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
   });
-  return parseJson<{ token: string; username: string }>(res);
+  return parseJson<{ token: string; admin: AdminAccount }>(res);
+}
+
+export async function adminFetchMe(): Promise<AdminAccount> {
+  return parseJson(await request("/api/admin/me", { headers: authHeaders() }));
+}
+
+export async function adminChangePassword(currentPassword: string, newPassword: string) {
+  const res = await request("/api/admin/me/password", {
+    method: "POST",
+    headers: { ...authHeaders(), "Content-Type": "application/json" },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+  return parseJson<{ token: string }>(res);
+}
+
+export async function adminFetchAccounts(): Promise<AdminAccount[]> {
+  return parseJson(await request("/api/admin/admins", { headers: authHeaders() }));
+}
+
+export async function adminCreateAccount(username: string, password: string): Promise<AdminAccount> {
+  const res = await request("/api/admin/admins", {
+    method: "POST",
+    headers: { ...authHeaders(), "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  return parseJson(res);
+}
+
+export async function adminUpdateAccount(
+  id: number,
+  changes: { username?: string; password?: string; active?: boolean }
+): Promise<AdminAccount> {
+  const res = await request(`/api/admin/admins/${id}`, {
+    method: "PATCH",
+    headers: { ...authHeaders(), "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
+  return parseJson(res);
+}
+
+export async function adminDeleteAccount(id: number): Promise<void> {
+  const res = await request(`/api/admin/admins/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+  if (!res.ok) await parseJson(res);
 }
 
 export async function adminFetchBooks(): Promise<Book[]> {

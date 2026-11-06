@@ -13,7 +13,8 @@ async function main() {
 
   await prisma.admin.upsert({
     where: { username },
-    update: { passwordHash: hash },
+    // لا نعيد كلمة مرور حساب موجود إلى القيمة الافتراضية عند إعادة التشغيل
+    update: {},
     create: { username, passwordHash: hash },
   });
 

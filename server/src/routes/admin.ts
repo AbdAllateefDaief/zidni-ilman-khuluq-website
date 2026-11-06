@@ -1,15 +1,15 @@
 import { Router } from "express";
 import type { NextFunction, Request, Response } from "express";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import multer from "multer";
 import { randomUUID } from "crypto";
 import fs from "fs";
 import { z } from "zod";
 import { uploadsDir } from "../lib/paths.js";
 import { prisma } from "../lib/prisma.js";
-import { requireAdmin } from "../middleware/auth.js";
+import { requireAdmin, requireOwner, signAdminToken } from "../middleware/auth.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { accountRouter, adminsRouter } from "./admins.js";
 import { slugifyArabic } from "../utils/slug.js";
 
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
@@ -95,19 +95,26 @@ adminRouter.post(
     const ok = await bcrypt.compare(parsed.data.password, admin.passwordHash);
     if (!ok) return res.status(401).json({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" });
 
-    const secret = process.env.JWT_SECRET;
-    if (!secret) return res.status(500).json({ error: "خطأ في الإعداد" });
+    if (!admin.active) {
+      return res.status(403).json({ error: "هذا الحساب موقوف، تواصل مع مدير المشرفين" });
+    }
 
-    const token = jwt.sign(
-      { adminId: admin.id, username: admin.username },
-      secret,
-      { expiresIn: "7d" }
-    );
-    res.json({ token, username: admin.username });
+    res.json({
+      token: signAdminToken(admin),
+      admin: {
+        id: admin.id,
+        username: admin.username,
+        role: admin.role,
+        active: admin.active,
+        createdAt: admin.createdAt,
+      },
+    });
   })
 );
 
 adminRouter.use(requireAdmin);
+adminRouter.use(accountRouter);
+adminRouter.use("/admins", requireOwner, adminsRouter);
 
 adminRouter.get(
   "/books",

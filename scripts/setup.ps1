@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-Set-Location $PSScriptRoot + "\.."
+Set-Location (Join-Path $PSScriptRoot "..")
 
 Write-Host "Installing server..." -ForegroundColor Cyan
 npm install --prefix server

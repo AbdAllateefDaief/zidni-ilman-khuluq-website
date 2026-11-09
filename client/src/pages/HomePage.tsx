@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
 import { fetchSettings } from "../api/client";
 import type { SiteSettings } from "../types";
 import { BookCard } from "../components/BookCard";
 import { BooksEmpty, BooksError, BooksSkeleton } from "../components/BooksStates";
 import { HeroBooksShowcase } from "../components/HeroBooksShowcase";
 import { Reveal } from "../components/Reveal";
-import { BANNER_HERO, SERIES_TOTAL, SITE_NAME, TAGLINE } from "../lib/brand";
+import { BANNER_HERO, BANNER_HERO_SRCSET, SERIES_TOTAL, SITE_NAME, TAGLINE } from "../lib/brand";
 import { formatBookNumber } from "../lib/formatBookNumber";
 import { useBooks } from "../lib/useBooks";
 import { usePageTitle } from "../lib/usePageTitle";
@@ -47,7 +46,6 @@ const DEFAULT_ABOUT =
 export function HomePage() {
   const { books, status, retry } = useBooks();
   const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const reduceMotion = useReducedMotion();
   usePageTitle();
 
   useEffect(() => {
@@ -56,44 +54,30 @@ export function HomePage() {
 
   const about = settings?.aboutText || DEFAULT_ABOUT;
 
-  const heroText = {
-    initial: reduceMotion ? false : { opacity: 0, x: 24 },
-    animate: { opacity: 1, x: 0 },
-    transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] as const },
-  };
-
   return (
     <div className="pattern-bg">
       <section className="hero-banner-section">
         <div className="container">
-          <motion.div
-            className="hero-banner-frame"
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6 }}
-          >
+          <div className="hero-banner-frame enter-grow">
             <img
               className="hero-banner-img"
               src={BANNER_HERO}
+              srcSet={BANNER_HERO_SRCSET}
+              sizes="(max-width: 1100px) 92vw, 1040px"
               alt={`${SITE_NAME} — ${TAGLINE}`}
               width={1024}
               height={379}
               fetchPriority="high"
             />
-          </motion.div>
-          <motion.p
-            className="hero-tagline"
-            {...heroText}
-          >
-            {TAGLINE}
-          </motion.p>
+          </div>
+          <p className="hero-tagline enter-slide">{TAGLINE}</p>
         </div>
       </section>
 
       <section className="hero">
         <div className="container hero-grid">
           <HeroBooksShowcase books={books} status={status} />
-          <motion.div className="hero-grid__copy" {...heroText}>
+          <div className="hero-grid__copy enter-slide">
             <div className="hero-badge">
               <IconStar8 size={16} />
               علوم شرعية وعربية — المستوى الأول
@@ -128,7 +112,7 @@ export function HomePage() {
                 <span>منهج متوازن</span>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 

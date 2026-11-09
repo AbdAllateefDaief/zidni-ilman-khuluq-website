@@ -5,15 +5,24 @@ import { BookMockup } from "./BookMockup";
 import { IconChevron, IconGooglePlayBrand } from "./Icons";
 import { Reveal } from "./Reveal";
 
-export function BookCard({ book, index = 0 }: { book: Book; index?: number }) {
-  return (
-    <Reveal delay={index * 0.06}>
+type Props = {
+  book: Book;
+  index?: number;
+  /** 2 حين تكون البطاقات مباشرة تحت عنوان الصفحة الرئيسي */
+  headingLevel?: 2 | 3;
+  /** البطاقات الأولى في الشاشة: تحمّل فورًا وتظهر بلا حركة */
+  eager?: boolean;
+};
+
+export function BookCard({ book, index = 0, headingLevel = 3, eager = false }: Props) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const card = (
       <article className="book-card glass-panel glass-panel--book">
         <Link className="book-card-mockup-zone" to={`/books/${book.slug}`} tabIndex={-1} aria-hidden="true">
-          <BookMockup book={book} variant="card" linkToDetail={false} />
+          <BookMockup book={book} variant="card" linkToDetail={false} eager={eager} />
         </Link>
         <div className="book-body">
-          <h3>{book.title}</h3>
+          <Heading>{book.title}</Heading>
           <p>{descriptionExcerpt(book.description)}</p>
           <div className={`book-actions${book.googlePlayUrl ? " book-actions--with-app" : ""}`}>
             <Link className="btn btn-primary btn-sm book-actions__btn" to={`/books/${book.slug}`}>
@@ -35,6 +44,6 @@ export function BookCard({ book, index = 0 }: { book: Book; index?: number }) {
           </div>
         </div>
       </article>
-    </Reveal>
   );
+  return eager ? card : <Reveal delay={index * 0.06}>{card}</Reveal>;
 }

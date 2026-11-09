@@ -89,12 +89,12 @@ export function BookDetailPage() {
           <Reveal>
             <div className="book-detail-covers glass-panel">
               <figure className="book-detail-cover-figure">
-                <BookMockup book={book} variant="detail" face="front" linkToDetail={false} />
+                <BookMockup book={book} variant="detail" face="front" linkToDetail={false} eager />
                 <figcaption>الغلاف الأمامي</figcaption>
               </figure>
               {hasBack && (
                 <figure className="book-detail-cover-figure">
-                  <BookMockup book={book} variant="detail" face="back" linkToDetail={false} />
+                  <BookMockup book={book} variant="detail" face="back" linkToDetail={false} eager />
                   <figcaption>الغلاف الخلفي</figcaption>
                 </figure>
               )}

@@ -113,6 +113,12 @@ body {
   min-height: 100vh;
 }
 
+/* الصفحة تُحمَّل عند الطلب: بدون هذا الارتفاع يظهر التذييل أعلى الشاشة ثم يقفز للأسفل */
+main {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
 main:focus {
   outline: none;
 }
@@ -887,6 +893,7 @@ html[data-theme="dark"] .book-body {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 55%);
 }
 
+.book-body h2,
 .book-body h3 {
   margin: 0;
   font-size: 1.05rem;
@@ -1311,6 +1318,7 @@ html[data-theme="dark"] .site-footer {
 
 .admin-login-card__back {
   display: block;
+  padding: 0.6rem 0;
   margin-top: 1rem;
   text-align: center;
   font-size: 0.85rem;
@@ -1860,6 +1868,7 @@ html[data-theme="dark"] .error-banner {
 .back-link {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 0.3rem;
   color: var(--brand);
   font-weight: 700;
@@ -2329,6 +2338,74 @@ html[data-theme="dark"] .error-banner {
   z-index: 1;
 }
 
+.hero-showcase__viewport .hero-showcase__item {
+  transform-origin: 50% 100%;
+  transition:
+    right 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* رفع الكتاب عند المرور عليه، بارتداد خفيف */
+.book-mockup--hero,
+.book-mockup--card {
+  transition: transform 0.45s cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+.book-mockup--hero:hover {
+  transform: translateY(-12px) scale(1.05);
+}
+
+.book-mockup--card:hover {
+  transform: translateY(-8px);
+}
+
+/* حركة الدخول للواجهة الأولى */
+.enter-grow {
+  animation: enter-grow 0.6s ease both;
+}
+
+.enter-slide {
+  animation: enter-slide 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.enter-rise {
+  animation: enter-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes enter-grow {
+  from {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes enter-slide {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s);
+}
+
+.reveal.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
 .hero-showcase__hint {
   display: inline-flex;
   align-items: center;
@@ -2443,8 +2520,8 @@ html[data-theme="dark"] .error-banner {
   }
 
   .hero-showcase__nav {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
   }
 
   .hero-showcase__carousel {
@@ -2586,5 +2663,130 @@ html[data-theme="dark"] .error-banner {
 
   .book-mockup__volume {
     transform: rotateY(-18deg);
+  }
+}
+
+/* ---------- الموبايل: محتوى أقصر وأزرار أسهل للمس ---------- */
+
+@media (max-width: 640px) {
+  /* النص نفسه مكتوب داخل صورة الشعار فوقه */
+  .hero-tagline {
+    display: none;
+  }
+
+  .stats-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 1.75rem;
+  }
+
+  .stat-pill {
+    padding: 0.75rem 0.4rem;
+  }
+
+  .stat-pill strong {
+    font-size: 1.1rem;
+  }
+
+  .stat-pill span {
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .values-grid {
+    gap: 0.75rem;
+  }
+
+  .value-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.9rem;
+    align-items: center;
+    padding: 1rem 1.1rem;
+  }
+
+  .value-icon {
+    grid-row: span 2;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+
+  .value-card h3 {
+    margin: 0;
+  }
+
+  .value-index {
+    display: none;
+  }
+
+  /* الغلافان متجاوران حتى يظهر عنوان الكتاب دون تمرير طويل */
+  .book-detail-covers {
+    flex-wrap: nowrap;
+    gap: 0.9rem;
+    padding: 1.25rem 0.9rem 1rem;
+  }
+
+  .book-detail-cover-figure {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .book-detail-cover-figure figcaption {
+    font-size: 0.8rem;
+  }
+
+  .site-footer .footer-links a {
+    display: inline-block;
+    padding-block: 0.6rem;
+  }
+
+  .section--detail .hero-actions-row .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 560px) {
+  /* بطاقة الكتاب أفقية: الغلاف بجانب النص بدل أن يأخذ الشاشة كلها */
+  .books-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .book-card {
+    flex-direction: row;
+    align-items: stretch;
+    contain-intrinsic-size: auto 210px;
+  }
+
+  .book-card:hover {
+    transform: none;
+  }
+
+  .book-card-mockup-zone {
+    flex: 0 0 116px;
+    padding: 1rem 0.5rem 1rem 0.25rem;
+  }
+
+  .book-body {
+    min-width: 0;
+    padding: 0.9rem 0.25rem 0.9rem 0.9rem;
+    border-top: 0;
+    background: none;
+  }
+
+  .book-body p {
+    -webkit-line-clamp: 2;
+    min-height: 0;
+  }
+
+  .book-card .book-actions {
+    padding-top: 0.6rem;
+  }
+
+  .book-card .book-actions__btn {
+    min-height: 44px;
   }
 }

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
-import { LOGO_SQUARE } from "../lib/brand";
+import { LOGO_SMALL } from "../lib/brand";
 import { usePageTitle } from "../lib/usePageTitle";
 
 export function AdminLoginPage() {
@@ -36,7 +36,7 @@ export function AdminLoginPage() {
         <div className="glass-card admin-card admin-login-card">
           <div className="admin-login-card__top">
             <div className="admin-login-card__brand">
-              <img className="admin-login-card__logo" src={LOGO_SQUARE} alt="" />
+              <img className="admin-login-card__logo" src={LOGO_SMALL} alt="" width={56} height={56} />
               <div>
                 <h1>لوحة الإدارة</h1>
               </div>

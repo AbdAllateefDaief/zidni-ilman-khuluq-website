@@ -13,7 +13,7 @@ import {
   IconWhatsappBrand,
 } from "./Icons";
 import { SUPERVISOR_PHONE_TEL, SUPERVISOR_WHATSAPP } from "../lib/contact";
-import { LOGO_SQUARE, LOGO_TITLE, SITE_NAME, SITE_URL, TAGLINE } from "../lib/brand";
+import { LOGO_SMALL, LOGO_TITLE, SITE_NAME, SITE_URL, TAGLINE } from "../lib/brand";
 import { SERIES_FACEBOOK, SERIES_TELEGRAM } from "../lib/social";
 
 const NAV = [
@@ -154,8 +154,8 @@ export function Layout() {
         <div className="header-gold-line" aria-hidden="true" />
         <div className="container header-inner">
           <NavLink to="/" className="brand" onClick={() => setNavOpen(false)}>
-            <img className="brand-logo-square" src={LOGO_SQUARE} alt="" width={52} height={52} />
-            <img className="brand-wordmark" src={LOGO_TITLE} alt={SITE_NAME} />
+            <img className="brand-logo-square" src={LOGO_SMALL} alt="" width={52} height={52} />
+            <img className="brand-wordmark" src={LOGO_TITLE} alt={SITE_NAME} width={300} height={54} />
           </NavLink>
           <nav className="site-nav" aria-label="القائمة الرئيسية">
             <ul id="site-nav-links" className={`nav-links ${navOpen ? "open" : ""}`}>
@@ -223,7 +223,6 @@ export function Layout() {
               <a
                 className="footer-btn footer-btn--call"
                 href={SUPERVISOR_PHONE_TEL}
-                aria-label="اتصل بمشرف السلسلة"
               >
                 <IconPhone size={19} />
                 <span>اتصل معنا</span>
@@ -233,7 +232,7 @@ export function Layout() {
 
           <div className="footer-grid">
             <div className="footer-brand">
-              <img className="footer-logo" src={LOGO_SQUARE} alt="" />
+              <img className="footer-logo" src={LOGO_SMALL} alt="" width={52} height={52} loading="lazy" />
               <div>
                 <p className="footer-brand__name">{SITE_NAME}</p>
                 <p className="footer-tagline">{TAGLINE}</p>

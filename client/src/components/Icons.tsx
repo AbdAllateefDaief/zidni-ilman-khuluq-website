@@ -118,11 +118,6 @@ export function IconGooglePlayBrand({ size = 24, ...rest }: IconProps) {
   );
 }
 
-/** @deprecated استخدم IconGooglePlayBrand للروابط العامة */
-export function IconPlayStore(props: IconProps) {
-  return <IconGooglePlayBrand {...props} />;
-}
-
 export function IconMoon(props: IconProps) {
   return (
     <Svg {...props}>

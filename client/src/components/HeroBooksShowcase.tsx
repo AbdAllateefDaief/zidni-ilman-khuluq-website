@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { LOGO_SQUARE } from "../lib/brand";
 import type { LoadStatus } from "../lib/useBooks";
 import type { Book } from "../types";
@@ -9,9 +8,19 @@ import { IconChevron, IconStar8 } from "./Icons";
 const DESKTOP_VISIBLE = 4;
 const MOBILE_VISIBLE = 3;
 const MOBILE_MQ = "(max-width: 1100px)";
+const REDUCE_MQ = "(prefers-reduced-motion: reduce)";
 const ITEM_GAP = 12;
 
-const SLIDE_EASE = [0.22, 1, 0.36, 1] as const;
+function useReducedMotion() {
+  const [reduce, setReduce] = useState(() => window.matchMedia(REDUCE_MQ).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(REDUCE_MQ);
+    const sync = () => setReduce(mq.matches);
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return reduce;
+}
 
 function useVisibleCount() {
   const [count, setCount] = useState(() =>
@@ -69,7 +78,7 @@ function itemMotion(
 }
 
 export function HeroBooksShowcase({ books, status }: { books: Book[]; status: LoadStatus }) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useReducedMotion();
   const visibleCount = useVisibleCount();
   const sorted = useMemo(
     () => [...books].sort((a, b) => a.sortOrder - b.sortOrder),
@@ -115,12 +124,7 @@ export function HeroBooksShowcase({ books, status }: { books: Book[]; status: Lo
   }
 
   return (
-    <motion.div
-      className="hero-showcase"
-      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: SLIDE_EASE }}
-    >
+    <div className="hero-showcase enter-rise">
       <div className="hero-showcase__glow" aria-hidden="true" />
       <div className="hero-showcase__carousel">
         {canSlide && (
@@ -144,26 +148,20 @@ export function HeroBooksShowcase({ books, status }: { books: Book[]; status: Lo
               // نقص المسافة عن الحافة اليمنى = الكتاب القادم من اليسار يتحرك يميناً ويظهر
               const fromRight = (i - start) * step;
               return (
-                <motion.div
+                <div
                   key={book.id}
                   className="hero-showcase__item"
                   inert={!onStage}
                   style={{
-                    transformOrigin: "50% 100%",
+                    right: fromRight,
+                    opacity: vis.opacity,
+                    transform: `translateY(${vis.y}px) rotate(${vis.rotate}deg) scale(${vis.scale})`,
                     zIndex: vis.zIndex,
                     pointerEvents: onStage ? undefined : "none",
                   } as CSSProperties}
-                  animate={{
-                    right: fromRight,
-                    opacity: vis.opacity,
-                    scale: vis.scale,
-                    rotate: vis.rotate,
-                    y: vis.y,
-                  }}
-                  transition={{ duration: 0.5, ease: SLIDE_EASE }}
                 >
                   <BookMockup book={book} variant="hero" />
-                </motion.div>
+                </div>
               );
             })}
           </div>
@@ -188,6 +186,6 @@ export function HeroBooksShowcase({ books, status }: { books: Book[]; status: Lo
           ? "استخدم الأسهم لاستعراض جميع الكتب، أو اضغط على الغلاف للتفاصيل"
           : "اضغط على أي غلاف لعرض تفاصيل الكتاب"}
       </p>
-    </motion.div>
+    </div>
   );
 }

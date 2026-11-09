@@ -34,7 +34,7 @@ export function ContactFab() {
       <a
         className="fab-btn fab-call"
         href={SUPERVISOR_PHONE_TEL}
-        aria-label="اتصل بمشرف السلسلة"
+        aria-label="اتصل معنا"
       >
         <IconPhone size={19} />
         <span className="fab-label">اتصل معنا</span>

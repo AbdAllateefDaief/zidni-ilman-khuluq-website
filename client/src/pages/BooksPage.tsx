@@ -25,7 +25,7 @@ export function BooksPage() {
         {status === "ready" && books.length > 0 && (
           <div className="books-grid">
             {books.map((b, i) => (
-              <BookCard key={b.id} book={b} index={i} />
+              <BookCard key={b.id} book={b} index={i} headingLevel={2} eager={i < 3} />
             ))}
           </div>
         )}

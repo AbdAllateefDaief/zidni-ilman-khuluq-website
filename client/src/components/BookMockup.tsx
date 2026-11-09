@@ -1,7 +1,6 @@
-import { motion } from "framer-motion";
-import type { CSSProperties, ElementType } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { mediaUrl } from "../api/client";
+import { mediaUrl, resizedImage } from "../api/client";
 import { useCoverTone } from "../lib/coverTone";
 import { formatBookNumber } from "../lib/formatBookNumber";
 import type { Book } from "../types";
@@ -12,6 +11,8 @@ type Props = {
   face?: "front" | "back";
   index?: number;
   linkToDetail?: boolean;
+  /** للأغلفة الظاهرة أول تحميل الصفحة، حتى لا يتأخر ظهورها */
+  eager?: boolean;
 };
 
 export function BookMockup({
@@ -19,12 +20,19 @@ export function BookMockup({
   variant = "card",
   face = "front",
   linkToDetail = true,
+  eager = false,
 }: Props) {
   const isBack = face === "back";
   const cover = mediaUrl(isBack ? book.coverBack : book.coverFront);
-  const tone = useCoverTone(cover, isBack ? "left" : "right");
+  const tone = useCoverTone(cover && resizedImage(cover, 160).src, isBack ? "left" : "right");
   const isHero = variant === "hero";
-  const useMotion = isHero || variant === "card";
+  // المقاس المعروض فعليًا: 67–90px في العرض، نحو 187px في البطاقات، 132–204px في صفحة الكتاب
+  const image = cover ? resizedImage(cover, isHero ? 160 : 320) : null;
+  const sizes = isHero
+    ? "(max-width: 1100px) 72px, 90px"
+    : variant === "card"
+      ? "(max-width: 560px) 104px, 180px"
+      : "(max-width: 900px) 136px, 204px";
 
   const style: Record<string, string | number> = {};
   if (tone) {
@@ -42,26 +50,20 @@ export function BookMockup({
     .filter(Boolean)
     .join(" ");
 
-  const Shell: ElementType = useMotion ? motion.div : "div";
-  const shellProps = useMotion
-    ? {
-        whileHover: isHero ? { y: -12, scale: 1.05 } : { y: -8 },
-        transition: { type: "spring" as const, stiffness: 260, damping: 22 },
-      }
-    : {};
-
   const inner = (
-    <Shell className={shellClass} style={style as CSSProperties} {...shellProps}>
+    <div className={shellClass} style={style as CSSProperties}>
       <div className="book-mockup__shadow" aria-hidden="true" />
       <div className="book-mockup__volume">
         <div className="book-mockup__cover">
-          {cover ? (
+          {image ? (
             <img
-              src={cover}
+              src={image.src}
+              srcSet={image.srcSet}
+              sizes={sizes}
               alt={
                 isBack ? `ظهر ${book.title}` : book.title
               }
-              loading={isHero ? "eager" : "lazy"}
+              loading={isHero || eager ? "eager" : "lazy"}
               decoding="async"
             />
           ) : (
@@ -77,7 +79,7 @@ export function BookMockup({
         </div>
         <div className="book-mockup__spine" aria-hidden="true" />
       </div>
-    </Shell>
+    </div>
   );
 
   if (linkToDetail && book.slug && !isBack) {

@@ -133,3 +133,15 @@ export async function adminDeleteBook(id: number): Promise<void> {
 export function mediaUrl(path: string | null | undefined): string | null {
   return path || null;
 }
+
+/** المقاسات التي يولّدها الخادم من الصور المرفوعة (WebP) */
+const IMAGE_WIDTHS = [160, 320, 480, 720];
+
+/** رابط نسخة مصغّرة من صورة مرفوعة، مع البدائل لشاشات الكثافة العالية */
+export function resizedImage(path: string, width: number) {
+  if (!path.startsWith("/uploads/")) return { src: path, srcSet: undefined };
+  return {
+    src: `${path}?w=${width}`,
+    srcSet: IMAGE_WIDTHS.map((w) => `${path}?w=${w} ${w}w`).join(", "),
+  };
+}

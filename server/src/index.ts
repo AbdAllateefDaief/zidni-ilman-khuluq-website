@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import compression from "compression";
 import cors from "cors";
 import helmet from "helmet";
 import multer from "multer";
@@ -8,6 +9,7 @@ import fs from "fs";
 import path from "path";
 import { Prisma } from "@prisma/client";
 import { clientDist, uploadsDir } from "./lib/paths.js";
+import { resizedImages } from "./lib/resizedImages.js";
 import { publicRouter } from "./routes/public.js";
 import { adminRouter, UploadRejectedError } from "./routes/admin.js";
 
@@ -41,6 +43,7 @@ app.use(
     },
   })
 );
+app.use(compression());
 app.use(cors({ origin: clientOrigin }));
 app.use(express.json({ limit: "1mb" }));
 
@@ -54,7 +57,8 @@ app.use(
   })
 );
 
-app.use("/uploads", express.static(uploadsDir, { maxAge: "7d" }));
+// أسماء الملفات المرفوعة فريدة، فلا يتغيّر محتوى رابط بعد نشره
+app.use("/uploads", resizedImages, express.static(uploadsDir, { maxAge: "30d", immutable: true }));
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, service: "zidni-series-api" });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchSettings } from "../api/client";
 import type { SiteSettings } from "../types";
@@ -40,8 +40,18 @@ const VALUES = [
   },
 ];
 
-const DEFAULT_ABOUT =
-  "تتخصَّصُ بالمستويات الأولى من كلِّ علمٍ من العلوم الشرعيَّةِ والعربيَّة، تهدفُ لبناء شخصيَّةِ الطَّالبِ بأسلوبٍ سهلٍ مبسَّطٍ وعلميٍّ متكامِلٍ. وقد قامَتْ لجانٌ مُتخصِّصةٌ من أهلِ الخبرةِ بصياغةِ وتأليفِ كلِّ كتابٍ من كُتُبِ السِّلسلةِ بدقَّةٍ وإتقانٍ، سائلين المولى سُبحانه الإخلاصَ والقَبولَ.";
+/** يُعرض إن لم يصل نص «عن السلسلة» من الخادم. الفقرات بينها سطر فارغ. */
+const DEFAULT_ABOUT = [
+  "الحمدُ لله ربِّ العالمين، وأفضلُ الصَّلاة وأتمُّ التَّسليمِ على سيِّدِنا محمَّدٍ حبيبِ ربِّ العالمين وبعد:",
+  "",
+  "– فهذه السِّلسلةُ التي هي بعنوان:",
+  "(سلسلة زِدني علمًا وخُلُقًا)",
+  "تتخصَّصُ بالمستويات الأولى من كلِّ علمٍ من العلوم الشرعيَّةِ والعربيَّة، تهدفُ لبناء شخصيَّةِ الطَّالبِ بأسلوبٍ سهلٍ مبسَّطٍ وعلميٍّ متكامِلٍ، تعتمدُ على توضيح الفكرةِ بالألوانِ المناسبةِ والعباراتِ الهادفة والصُّورِ المعبِّرة.",
+  "",
+  "– وقد قامَتْ لجنةٌ متخصِّصةٌ من أهلِ الخِبرةِ بصياغةِ وتأليفِ كلِّ كتابٍ من كُتُبِ السِّلسلة بدقَّةٍ وإتقانٍ.",
+  "",
+  "– سائلين المولى سُبحانه الإخلاصَ والقَبولَ، وأن يجزيَ خيرًا كلَّ من ساهم في تأليف كُتُبِ السِّلسلة ونشرِها.",
+].join("\n");
 
 export function HomePage() {
   const { books, status, retry } = useBooks();
@@ -52,7 +62,10 @@ export function HomePage() {
     fetchSettings().then(setSettings).catch(console.error);
   }, []);
 
-  const about = settings?.aboutText || DEFAULT_ABOUT;
+  const aboutParagraphs = (settings?.aboutText || DEFAULT_ABOUT)
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
   return (
     <div className="pattern-bg">
@@ -121,10 +134,16 @@ export function HomePage() {
           <Reveal>
             <span className="section-tag">عن السلسلة</span>
             <h2 className="section-title">بناء الشخصية قبل ملء الحقيبة</h2>
-            <p className="section-lead">{about}</p>
-            <p className="section-lead section-lead-spaced">
-              وأن يجزيَ خيرًا كلَّ من ساهم في تأليف كُتُب السِّلسلة ونشرِها.
-            </p>
+            {aboutParagraphs.map((paragraph, i) => (
+              <p key={i} className={i ? "section-lead section-lead-spaced" : "section-lead"}>
+                {paragraph.split("\n").map((line, j) => (
+                  <Fragment key={j}>
+                    {j > 0 && <br />}
+                    {line}
+                  </Fragment>
+                ))}
+              </p>
+            ))}
           </Reveal>
           <div className="values-grid">
             {VALUES.map(({ Icon, title, text }, i) => (

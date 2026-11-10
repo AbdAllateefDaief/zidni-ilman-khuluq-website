@@ -133,7 +133,7 @@ export function HomePage() {
         <div className="container">
           <Reveal>
             <span className="section-tag">عن السلسلة</span>
-            <h2 className="section-title">بناء الشخصية قبل ملء الحقيبة</h2>
+            <h2 className="section-title">نبذة عن سلسلة زدني علمًا وخلقًا</h2>
             {aboutParagraphs.map((paragraph, i) => (
               <p key={i} className={i ? "section-lead section-lead-spaced" : "section-lead"}>
                 {paragraph.split("\n").map((line, j) => (

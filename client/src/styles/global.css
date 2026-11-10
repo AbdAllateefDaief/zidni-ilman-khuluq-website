@@ -2906,3 +2906,9 @@ html[data-theme="dark"] .error-banner {
   font-weight: 700;
   font-size: 0.85rem;
 }
+
+.admin-link-badges {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}

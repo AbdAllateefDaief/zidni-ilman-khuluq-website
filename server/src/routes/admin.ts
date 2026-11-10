@@ -130,6 +130,7 @@ const httpUrl = z
   .refine((value) => /^https?:\/\//i.test(value), "رابط الكتاب يجب أن يبدأ بـ https://");
 
 const APP_TYPES = ["play", "telegram", "drive"] as const;
+const PDF_TYPES = ["telegram", "drive"] as const;
 
 const bookBodySchema = z.object({
   title: z.string().trim().min(2, "عنوان الكتاب قصير جدًا"),
@@ -141,6 +142,8 @@ const bookBodySchema = z.object({
     .max(999, "الترتيب غير صالح"),
   appUrl: httpUrl.optional().or(z.literal("")),
   appType: z.string().optional(),
+  pdfUrl: httpUrl.optional().or(z.literal("")),
+  pdfType: z.string().optional(),
   published: z
     .union([z.boolean(), z.string()])
     .transform((v) => v === true || v === "true"),
@@ -151,17 +154,33 @@ function firstIssue(error: z.ZodError, fallback: string) {
   return error.issues[0]?.message ?? fallback;
 }
 
-/** الرابط ونوعه يُحفظان معًا: رابط فارغ يحذف الاثنين، ورابط بلا نوع مرفوض. */
-function appLink(data: { appUrl?: string; appType?: string }) {
-  if (data.appUrl === undefined) return { ok: true as const, value: {} };
-  if (!data.appUrl) return { ok: true as const, value: { appUrl: null, appType: null } };
-  if (!data.appType) {
-    return { ok: false as const, error: "اختر نوع الرابط: Google Play أو تلغرام أو Google Drive" };
-  }
-  if (!(APP_TYPES as readonly string[]).includes(data.appType)) {
-    return { ok: false as const, error: "نوع الرابط غير صالح" };
-  }
-  return { ok: true as const, value: { appUrl: data.appUrl, appType: data.appType } };
+type LinkCheck = { ok: true; value: Record<string, string | null> } | { ok: false; error: string };
+
+/** الرابط ونوعه يُحفظان معًا: رابط فارغ يحذف الاثنين، ورابط بلا نوع صالح مرفوض. */
+function linkPair(
+  url: string | undefined,
+  type: string | undefined,
+  keys: [string, string],
+  allowed: readonly string[],
+  missingType: string
+): LinkCheck {
+  const [urlKey, typeKey] = keys;
+  if (url === undefined) return { ok: true, value: {} };
+  if (!url) return { ok: true, value: { [urlKey]: null, [typeKey]: null } };
+  if (!type) return { ok: false, error: missingType };
+  if (!allowed.includes(type)) return { ok: false, error: "نوع الرابط غير صالح" };
+  return { ok: true, value: { [urlKey]: url, [typeKey]: type } };
+}
+
+/** رابط تطبيق الكتاب ورابط نسخته الإلكترونية (PDF) */
+function bookLinks(data: { appUrl?: string; appType?: string; pdfUrl?: string; pdfType?: string }): LinkCheck {
+  const app = linkPair(data.appUrl, data.appType, ["appUrl", "appType"], APP_TYPES,
+    "اختر نوع رابط التطبيق: Google Play أو تلغرام أو Google Drive");
+  if (!app.ok) return app;
+  const pdf = linkPair(data.pdfUrl, data.pdfType, ["pdfUrl", "pdfType"], PDF_TYPES,
+    "اختر نوع رابط الكتاب (PDF): تلغرام أو Google Drive");
+  if (!pdf.ok) return pdf;
+  return { ok: true, value: { ...app.value, ...pdf.value } };
 }
 
 adminRouter.post(
@@ -173,7 +192,7 @@ adminRouter.post(
       discardUploads(req);
       return res.status(400).json({ error: firstIssue(parsed.error, "تحقق من الحقول المطلوبة") });
     }
-    const link = appLink(parsed.data);
+    const link = bookLinks(parsed.data);
     if (!link.ok) {
       discardUploads(req);
       return res.status(400).json({ error: link.error });
@@ -216,7 +235,7 @@ adminRouter.put(
       return res.status(400).json({ error: firstIssue(parsed.error, "بيانات غير صالحة") });
     }
 
-    const link = appLink(parsed.data);
+    const link = bookLinks(parsed.data);
     if (!link.ok) {
       discardUploads(req);
       return res.status(400).json({ error: link.error });

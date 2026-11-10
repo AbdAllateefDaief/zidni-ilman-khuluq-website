@@ -10,18 +10,21 @@ import {
 import { PageLoader } from "../components/PageLoader";
 import { AdminToolbar } from "../components/AdminToolbar";
 import { useAuth } from "../context/AuthContext";
-import { APP_LINKS, APP_TYPES, detectAppType } from "../lib/appLinks";
+import { BookLinkField } from "../components/BookLinkField";
+import { APP_TYPES, bookAppLink, bookPdfLink, detectLinkType, PDF_TYPES } from "../lib/appLinks";
 import { SERIES_TOTAL } from "../lib/brand";
 import { usePageTitle } from "../lib/usePageTitle";
-import type { AppType, Book } from "../types";
+import type { AppType, Book, PdfType } from "../types";
 
 const emptyForm = {
   title: "",
   description: "",
   sortOrder: "",
-  appUrl: "",
   // بلا نوع افتراضي: يختار المشرف المنصة بنفسه
+  appUrl: "",
   appType: "" as AppType | "",
+  pdfUrl: "",
+  pdfType: "" as PdfType | "",
   published: true,
 };
 
@@ -65,9 +68,7 @@ export function AdminDashboardPage() {
 
   const publishedCount = books.filter((b) => b.published).length;
   const draftCount = books.length - publishedCount;
-  const linkCount = books.filter((b) => b.appUrl).length;
-  const detectedType = detectAppType(form.appUrl);
-  const typeMismatch = Boolean(form.appType && detectedType && detectedType !== form.appType);
+  const linkCount = books.filter((b) => b.appUrl || b.pdfUrl).length;
   const nextOrder = books.reduce((max, b) => Math.max(max, b.sortOrder), 0) + 1;
   const editingBook = books.find((b) => b.id === editId) ?? null;
 
@@ -84,7 +85,9 @@ export function AdminDashboardPage() {
       description: book.description,
       sortOrder: String(book.sortOrder),
       appUrl: book.appUrl ?? "",
-      appType: book.appUrl ? (book.appType ?? detectAppType(book.appUrl) ?? "") : "",
+      appType: book.appUrl ? (book.appType ?? detectLinkType(book.appUrl, APP_TYPES) ?? "") : "",
+      pdfUrl: book.pdfUrl ?? "",
+      pdfType: book.pdfUrl ? (book.pdfType ?? detectLinkType(book.pdfUrl, PDF_TYPES) ?? "") : "",
       published: book.published,
     });
     clearFiles();
@@ -105,7 +108,11 @@ export function AdminDashboardPage() {
     setError("");
     setMessage("");
     if (form.appUrl.trim() && !form.appType) {
-      setError("اختر نوع الرابط: Google Play أو تلغرام أو Google Drive");
+      setError("اختر نوع رابط التطبيق: Google Play أو تلغرام أو Google Drive");
+      return;
+    }
+    if (form.pdfUrl.trim() && !form.pdfType) {
+      setError("اختر نوع رابط الكتاب (PDF): تلغرام أو Google Drive");
       return;
     }
     setSaving(true);
@@ -117,6 +124,8 @@ export function AdminDashboardPage() {
     // يُرسل فارغًا أيضًا حتى يمكن حذف رابط سابق
     data.append("appUrl", form.appUrl.trim());
     data.append("appType", form.appUrl.trim() ? form.appType : "");
+    data.append("pdfUrl", form.pdfUrl.trim());
+    data.append("pdfType", form.pdfUrl.trim() ? form.pdfType : "");
     if (coverFront) data.append("coverFront", coverFront);
     if (coverBack) data.append("coverBack", coverBack);
 
@@ -212,58 +221,22 @@ export function AdminDashboardPage() {
                 minLength={10}
               />
             </label>
-            <fieldset className="admin-link-field">
-              <legend>رابط إضافي للكتاب (اختياري)</legend>
-              <div className="link-type-options">
-                {APP_TYPES.map((type) => {
-                  const { name, Icon } = APP_LINKS[type];
-                  return (
-                    <label
-                      key={type}
-                      className={`link-type-option${form.appType === type ? " is-selected" : ""}`}
-                    >
-                      <input
-                        type="radio"
-                        name="appType"
-                        value={type}
-                        checked={form.appType === type}
-                        onChange={() => setForm({ ...form, appType: type })}
-                      />
-                      <Icon size={20} aria-hidden="true" />
-                      {name}
-                    </label>
-                  );
-                })}
-              </div>
-              <label>
-                الرابط
-                <input
-                  type="url"
-                  dir="ltr"
-                  placeholder={form.appType ? APP_LINKS[form.appType].placeholder : "https://..."}
-                  value={form.appUrl}
-                  onChange={(e) => {
-                    const appUrl = e.target.value;
-                    // يُقترح النوع من الرابط ما دام المشرف لم يختر بعد
-                    setForm({ ...form, appUrl, appType: form.appType || detectAppType(appUrl) || "" });
-                  }}
-                />
-              </label>
-              {typeMismatch && detectedType && (
-                <p className="form-note form-note--warn">
-                  الرابط يبدو رابط {APP_LINKS[detectedType].name}، والنوع المختار {APP_LINKS[form.appType as AppType].name}.
-                </p>
-              )}
-              {(form.appUrl || form.appType) && (
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm link-type-clear"
-                  onClick={() => setForm({ ...form, appUrl: "", appType: "" })}
-                >
-                  إزالة الرابط
-                </button>
-              )}
-            </fieldset>
+            <BookLinkField
+              legend="رابط تطبيق الكتاب (اختياري)"
+              name="appType"
+              types={APP_TYPES}
+              url={form.appUrl}
+              type={form.appType}
+              onChange={({ url, type }) => setForm({ ...form, appUrl: url, appType: type })}
+            />
+            <BookLinkField
+              legend="رابط الكتاب الإلكتروني PDF (اختياري)"
+              name="pdfType"
+              types={PDF_TYPES}
+              url={form.pdfUrl}
+              type={form.pdfType}
+              onChange={({ url, type }) => setForm({ ...form, pdfUrl: url, pdfType: type })}
+            />
             <label>
               غلاف — واجهة
               <input
@@ -329,7 +302,7 @@ export function AdminDashboardPage() {
                   <th scope="col">#</th>
                   <th scope="col">العنوان</th>
                   <th scope="col">غلاف</th>
-                  <th scope="col">الرابط</th>
+                  <th scope="col">الروابط</th>
                   <th scope="col">حالة</th>
                   <th scope="col" aria-label="إجراءات"></th>
                 </tr>
@@ -346,8 +319,8 @@ export function AdminDashboardPage() {
                         "—"
                       )}
                     </td>
-                    <td data-label="الرابط">
-                      {b.appUrl ? <AppLinkBadge book={b} /> : "—"}
+                    <td data-label="الروابط">
+                      <BookLinkBadges book={b} />
                     </td>
                     <td data-label="الحالة">
                       <span
@@ -377,13 +350,20 @@ export function AdminDashboardPage() {
   );
 }
 
-function AppLinkBadge({ book }: { book: Book }) {
-  const type = book.appType ?? (book.appUrl ? detectAppType(book.appUrl) : null) ?? "play";
-  const { name, Icon } = APP_LINKS[type];
+function BookLinkBadges({ book }: { book: Book }) {
+  const links = [
+    { kind: "تطبيق", link: bookAppLink(book) },
+    { kind: "PDF", link: bookPdfLink(book) },
+  ].flatMap(({ kind, link }) => (link ? [{ kind, ...link }] : []));
+  if (links.length === 0) return <>—</>;
   return (
-    <span className="admin-link-badge">
-      <Icon size={16} aria-hidden="true" />
-      {name}
+    <span className="admin-link-badges">
+      {links.map(({ kind, name, Icon }) => (
+        <span key={kind} className="admin-link-badge">
+          <Icon size={16} aria-hidden="true" />
+          {kind}: {name}
+        </span>
+      ))}
     </span>
   );
 }

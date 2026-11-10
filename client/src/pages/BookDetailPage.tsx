@@ -7,7 +7,7 @@ import { BookMockup } from "../components/BookMockup";
 import { IconChevron, IconPhone, IconWhatsappBrand } from "../components/Icons";
 import { PageLoader } from "../components/PageLoader";
 import { Reveal } from "../components/Reveal";
-import { bookAppLink } from "../lib/appLinks";
+import { bookAppLink, bookPdfLink } from "../lib/appLinks";
 import { SUPERVISOR_PHONE_TEL, whatsappLink } from "../lib/contact";
 import { formatBookNumber } from "../lib/formatBookNumber";
 import { usePageTitle } from "../lib/usePageTitle";
@@ -79,6 +79,7 @@ export function BookDetailPage() {
 
   const hasBack = Boolean(mediaUrl(book.coverBack));
   const app = bookAppLink(book);
+  const pdf = bookPdfLink(book);
 
   return (
     <section className="section section--detail pattern-bg">
@@ -118,6 +119,19 @@ export function BookDetailPage() {
                     <app.Icon size={16} />
                   </span>
                   {app.label}
+                </a>
+              )}
+              {pdf && (
+                <a
+                  className={`btn btn-play btn-play--${pdf.type}`}
+                  href={pdf.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="btn-play__icon" aria-hidden="true">
+                    <pdf.Icon size={16} />
+                  </span>
+                  {pdf.label}
                 </a>
               )}
               <a

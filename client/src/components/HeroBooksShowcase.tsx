@@ -131,9 +131,9 @@ export function HeroBooksShowcase({ books, status }: { books: Book[]; status: Lo
           <button
             type="button"
             className="hero-showcase__nav hero-showcase__nav--right"
-            aria-label="الكتب التالية"
-            disabled={start >= maxStart}
-            onClick={() => setStart(Math.min(maxStart, start + 1))}
+            aria-label="الكتب السابقة"
+            disabled={start <= 0}
+            onClick={() => setStart(Math.max(0, start - 1))}
           >
             <IconChevron dir="right" size={22} />
           </button>
@@ -171,9 +171,9 @@ export function HeroBooksShowcase({ books, status }: { books: Book[]; status: Lo
           <button
             type="button"
             className="hero-showcase__nav hero-showcase__nav--left"
-            aria-label="الكتب السابقة"
-            disabled={start <= 0}
-            onClick={() => setStart(Math.max(0, start - 1))}
+            aria-label="الكتب التالية"
+            disabled={start >= maxStart}
+            onClick={() => setStart(Math.min(maxStart, start + 1))}
           >
             <IconChevron dir="left" size={22} />
           </button>

@@ -126,8 +126,10 @@ adminRouter.get(
 
 const httpUrl = z
   .string()
-  .url("رابط التطبيق غير صالح")
-  .refine((value) => /^https?:\/\//i.test(value), "رابط التطبيق يجب أن يبدأ بـ https://");
+  .url("رابط الكتاب غير صالح")
+  .refine((value) => /^https?:\/\//i.test(value), "رابط الكتاب يجب أن يبدأ بـ https://");
+
+const APP_TYPES = ["play", "telegram", "drive"] as const;
 
 const bookBodySchema = z.object({
   title: z.string().trim().min(2, "عنوان الكتاب قصير جدًا"),
@@ -137,7 +139,8 @@ const bookBodySchema = z.object({
     .int("الترتيب يجب أن يكون رقمًا صحيحًا")
     .min(0, "الترتيب غير صالح")
     .max(999, "الترتيب غير صالح"),
-  googlePlayUrl: httpUrl.optional().or(z.literal("")),
+  appUrl: httpUrl.optional().or(z.literal("")),
+  appType: z.string().optional(),
   published: z
     .union([z.boolean(), z.string()])
     .transform((v) => v === true || v === "true"),
@@ -146,6 +149,19 @@ const bookBodySchema = z.object({
 
 function firstIssue(error: z.ZodError, fallback: string) {
   return error.issues[0]?.message ?? fallback;
+}
+
+/** الرابط ونوعه يُحفظان معًا: رابط فارغ يحذف الاثنين، ورابط بلا نوع مرفوض. */
+function appLink(data: { appUrl?: string; appType?: string }) {
+  if (data.appUrl === undefined) return { ok: true as const, value: {} };
+  if (!data.appUrl) return { ok: true as const, value: { appUrl: null, appType: null } };
+  if (!data.appType) {
+    return { ok: false as const, error: "اختر نوع الرابط: Google Play أو تلغرام أو Google Drive" };
+  }
+  if (!(APP_TYPES as readonly string[]).includes(data.appType)) {
+    return { ok: false as const, error: "نوع الرابط غير صالح" };
+  }
+  return { ok: true as const, value: { appUrl: data.appUrl, appType: data.appType } };
 }
 
 adminRouter.post(
@@ -157,6 +173,11 @@ adminRouter.post(
       discardUploads(req);
       return res.status(400).json({ error: firstIssue(parsed.error, "تحقق من الحقول المطلوبة") });
     }
+    const link = appLink(parsed.data);
+    if (!link.ok) {
+      discardUploads(req);
+      return res.status(400).json({ error: link.error });
+    }
     const files = coverFiles(req);
     const slug = parsed.data.slug?.trim() || slugifyArabic(parsed.data.title);
     const book = await prisma.book.create({
@@ -165,7 +186,7 @@ adminRouter.post(
         slug,
         description: parsed.data.description,
         sortOrder: parsed.data.sortOrder,
-        googlePlayUrl: parsed.data.googlePlayUrl || null,
+        ...link.value,
         published: parsed.data.published,
         coverFront: files.coverFront?.[0]
           ? `/uploads/${files.coverFront[0].filename}`
@@ -195,6 +216,11 @@ adminRouter.put(
       return res.status(400).json({ error: firstIssue(parsed.error, "بيانات غير صالحة") });
     }
 
+    const link = appLink(parsed.data);
+    if (!link.ok) {
+      discardUploads(req);
+      return res.status(400).json({ error: link.error });
+    }
     const files = coverFiles(req);
 
     const book = await prisma.book.update({
@@ -207,9 +233,7 @@ adminRouter.put(
         ...(parsed.data.sortOrder !== undefined && {
           sortOrder: parsed.data.sortOrder,
         }),
-        ...(parsed.data.googlePlayUrl !== undefined && {
-          googlePlayUrl: parsed.data.googlePlayUrl || null,
-        }),
+        ...link.value,
         ...(parsed.data.published !== undefined && {
           published: parsed.data.published,
         }),

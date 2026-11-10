@@ -394,6 +394,41 @@ html[data-theme="dark"] .btn-play {
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
+/* زر رابط الكتاب: لون كل منصة، والأخضر لـ Google Play */
+.btn-play--telegram,
+html[data-theme="dark"] .btn-play--telegram {
+  background: linear-gradient(145deg, #1679b5 0%, #229ed9 55%, #35b0e8 100%);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 12px 28px rgba(34, 158, 217, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.btn-play--telegram .btn-play__icon {
+  color: #229ed9;
+}
+
+.btn-play--drive,
+html[data-theme="dark"] .btn-play--drive {
+  background: #fff;
+  color: #1f3a5f;
+  border: 1px solid #c9d6e8;
+  box-shadow: 0 10px 24px rgba(31, 58, 95, 0.14);
+}
+
+.btn-play--drive:hover {
+  border-color: #2684fc;
+}
+
+.btn-play--drive .btn-play__icon {
+  background: #eef4ff;
+}
+
+.btn-play--drive .btn-play--card__glyph {
+  filter: none;
+}
+
 .btn-ghost {
   background: transparent;
   border: 2px solid var(--brand);
@@ -2801,4 +2836,73 @@ html[data-theme="dark"] .error-banner {
   .book-card .book-actions__btn {
     min-height: 44px;
   }
+}
+
+/* لوحة الإدارة: نوع رابط الكتاب */
+.admin-link-field {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.admin-link-field legend {
+  padding-inline: 0.4rem;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.link-type-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.form-grid .link-type-option {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.form-grid .link-type-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.form-grid .link-type-option:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.form-grid .link-type-option.is-selected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+
+.link-type-clear {
+  justify-self: start;
+}
+
+.form-note--warn {
+  color: var(--danger);
+}
+
+.admin-link-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  font-size: 0.85rem;
 }

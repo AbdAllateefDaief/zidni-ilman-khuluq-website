@@ -25,7 +25,10 @@ model Book {
   sortOrder    Int      @default(0)
   coverFront   String?
   coverBack    String?
-  googlePlayUrl String?
+  /// رابط إضافي للكتاب (تطبيق أو قناة أو ملف). العمود بقي باسمه القديم حتى لا تُنقل البيانات
+  appUrl       String?  @map("googlePlayUrl")
+  /// نوع الرابط: play | telegram | drive
+  appType      String?
   published    Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

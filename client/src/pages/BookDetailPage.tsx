@@ -4,9 +4,10 @@ import { ApiError, fetchBook, mediaUrl } from "../api/client";
 import type { Book } from "../types";
 import { BookDescription } from "../components/BookDescription";
 import { BookMockup } from "../components/BookMockup";
-import { IconChevron, IconGooglePlayBrand, IconPhone, IconWhatsappBrand } from "../components/Icons";
+import { IconChevron, IconPhone, IconWhatsappBrand } from "../components/Icons";
 import { PageLoader } from "../components/PageLoader";
 import { Reveal } from "../components/Reveal";
+import { bookAppLink } from "../lib/appLinks";
 import { SUPERVISOR_PHONE_TEL, whatsappLink } from "../lib/contact";
 import { formatBookNumber } from "../lib/formatBookNumber";
 import { usePageTitle } from "../lib/usePageTitle";
@@ -77,6 +78,7 @@ export function BookDetailPage() {
   }
 
   const hasBack = Boolean(mediaUrl(book.coverBack));
+  const app = bookAppLink(book);
 
   return (
     <section className="section section--detail pattern-bg">
@@ -105,17 +107,17 @@ export function BookDetailPage() {
             <h1 className="section-title">{book.title}</h1>
             <BookDescription text={book.description} />
             <div className="hero-actions-row">
-              {book.googlePlayUrl && (
+              {app && (
                 <a
-                  className="btn btn-play"
-                  href={book.googlePlayUrl}
+                  className={`btn btn-play btn-play--${app.type}`}
+                  href={app.url}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   <span className="btn-play__icon" aria-hidden="true">
-                    <IconGooglePlayBrand size={16} />
+                    <app.Icon size={16} />
                   </span>
-                  التطبيق على Google Play
+                  {app.label}
                 </a>
               )}
               <a

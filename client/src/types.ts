@@ -1,3 +1,5 @@
+export type AppType = "play" | "telegram" | "drive";
+
 export type Book = {
   id: number;
   title: string;
@@ -6,7 +8,9 @@ export type Book = {
   sortOrder: number;
   coverFront: string | null;
   coverBack: string | null;
-  googlePlayUrl: string | null;
+  /** رابط إضافي للكتاب، ونوعه يحدد الأيقونة والنص */
+  appUrl: string | null;
+  appType: AppType | null;
   published: boolean;
   createdAt: string;
   updatedAt: string;

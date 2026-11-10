@@ -62,7 +62,7 @@ async function main() {
         coverFront: `/uploads/books/book-${book.sortOrder}-front.jpg`,
         coverBack: `/uploads/books/book-${book.sortOrder}-back.jpg`,
         published: true,
-        googlePlayUrl: null,
+        appUrl: null,
       },
     });
   }

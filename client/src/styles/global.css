@@ -1,3 +1,13 @@
+/* خط ثمانية سيرف نص (Thmanyah Serif Text) للعناوين والنصوص.
+   الملف كما نزل من موقع ثمانية دون تعديل، ويُدمج في ملفات البناء. */
+@font-face {
+  font-family: "Thmanyah Serif Text";
+  src: url("../assets/fonts/thmanyahseriftext-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* هوية بصرية: أخضر داكن + ذهبي رملي + كريم */
   --brand: #004d40;
@@ -14,8 +24,8 @@
   --radius-sm: 12px;
   --shadow: 0 24px 60px rgba(6, 70, 70, 0.14);
   --shadow-soft: 0 8px 24px rgba(26, 46, 42, 0.06);
-  --font-sans: "Cairo", system-ui, sans-serif;
-  --font-serif: "Amiri", "Times New Roman", serif;
+  --font-sans: "Thmanyah Serif Text", "Times New Roman", serif;
+  --font-serif: "Thmanyah Serif Text", "Times New Roman", serif;
   --header-h: 84px;
   --glass-bg: rgba(255, 255, 255, 0.55);
   --glass-border: rgba(255, 255, 255, 0.65);
@@ -100,6 +110,8 @@ html[data-theme="dark"] {
 body {
   margin: 0;
   font-family: var(--font-sans);
+  /* الخط بوزن عادي فقط: لا يرسم المتصفح نسخة عريضة مصطنعة منه */
+  font-synthesis: none;
   background:
     radial-gradient(ellipse 120% 80% at 100% 0%, rgba(181, 154, 109, 0.12), transparent 50%),
     radial-gradient(ellipse 90% 60% at 0% 100%, rgba(0, 77, 64, 0.08), transparent 45%),

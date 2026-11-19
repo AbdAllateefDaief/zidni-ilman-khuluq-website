@@ -483,6 +483,11 @@ html[data-theme="dark"] .btn-play--drive {
   margin: 0;
 }
 
+/* نص «عن السلسلة» يملأ عرض القسم كاملًا */
+#about .section-lead {
+  max-width: none;
+}
+
 .glass-panel,
 .glass-card {
   position: relative;

@@ -164,7 +164,10 @@ export function AdminTeamPage() {
             <label>
               اسم المستخدم
               <input
+                className="input-ltr"
                 dir="ltr"
+                autoCapitalize="none"
+                spellCheck={false}
                 value={form.username}
                 onChange={(e) => setForm({ ...form, username: e.target.value })}
                 autoComplete="off"

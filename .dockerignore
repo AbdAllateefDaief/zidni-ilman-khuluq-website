@@ -1,0 +1,14 @@
+.git
+.claude
+tools
+backups
+**/node_modules
+**/dist
+**/.env
+**/*.db
+**/*.db-journal
+server/uploads/*
+!server/uploads/books
+*.bat
+scripts
+*.log

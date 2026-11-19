@@ -5,7 +5,7 @@ import type { RequestHandler } from "express";
 import { uploadsDir } from "./paths.js";
 
 /** المقاسات المسموح بها فقط، حتى لا يملأ أحدٌ القرص بنسخ عشوائية */
-export const IMAGE_WIDTHS = [160, 320, 480, 720] as const;
+export const IMAGE_WIDTHS = [160, 240, 320, 480, 720] as const;
 
 const SOURCE_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
 const cacheDir = path.join(uploadsDir, ".cache");
@@ -64,7 +64,8 @@ export const resizedImages: RequestHandler = async (req, res, next) => {
 
     res.sendFile(target, { maxAge: "30d", headers: { "Content-Type": "image/webp" } });
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") return next();
-    next(err);
+    // تعذّر التصغير (ملف مفقود أو صورة لا تُقرأ): يُخدَم الملف الأصلي كما هو
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") console.error("Image resize failed:", relative, err);
+    next();
   }
 };

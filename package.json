@@ -5,13 +5,19 @@
     "dev": "concurrently -n api,web -c magenta,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "dev:client": "npm run dev --prefix client",
     "dev:server": "npm run dev --prefix server",
+    "install:all": "npm ci --include=dev --prefix client && npm ci --include=dev --prefix server",
     "build": "npm run build --prefix client && npm run build --prefix server",
-    "start": "cross-env NODE_ENV=production npm run start --prefix server",
+    "build:deploy": "npm run install:all && npm run build",
+    "start": "npm run start --prefix server",
     "admin:owner": "npm run admin:owner --prefix server",
+    "content:export": "npm run content:export --prefix server",
     "setup": "powershell -ExecutionPolicy Bypass -File scripts/setup.ps1"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
     "cross-env": "^7.0.3"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

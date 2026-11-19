@@ -1474,30 +1474,46 @@ html[data-theme="dark"] .site-footer {
   display: block;
 }
 
-.password-field input {
+/* أسماء الدخول وكلمات المرور تُكتب من اليسار، لكنها تبدأ من يمين الحقل كبقية النموذج */
+.form-grid .input-ltr {
+  direction: ltr;
+  text-align: right;
+}
+
+.form-grid .password-field input {
   width: 100%;
-  padding-inline-end: 4.5rem;
+  padding-left: 3.25rem;
 }
 
 .password-field__toggle {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: 0.35rem;
+  left: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
   margin-block: auto;
-  height: 2rem;
-  padding: 0 0.7rem;
+  padding: 0;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--brand);
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
+  color: var(--muted);
   cursor: pointer;
+}
+
+.password-field__toggle:hover,
+.password-field__toggle[aria-pressed="true"] {
+  color: var(--brand);
 }
 
 .password-field__toggle:hover {
   background: var(--brand-soft);
+}
+
+.password-field__toggle:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
 }
 
 .admin-card {
@@ -1626,6 +1642,20 @@ html[data-theme="dark"] .site-footer {
 .form-grid {
   display: grid;
   gap: 1rem;
+}
+
+/* عناصر النموذج لا تتجاوز عرض البطاقة على الشاشات الضيقة */
+.form-grid > *,
+.admin-link-field {
+  min-width: 0;
+  min-inline-size: 0;
+}
+
+.form-grid input:not([type="radio"]):not([type="checkbox"]),
+.form-grid textarea,
+.form-grid select {
+  width: 100%;
+  max-width: 100%;
 }
 
 .form-grid label {
@@ -2592,7 +2622,18 @@ html[data-theme="dark"] .error-banner {
 
 @media (max-width: 640px) {
   .admin-stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .admin-stat {
+    padding: 0.7rem 0.6rem;
+    text-align: center;
+  }
+
+  .admin-stat__label {
+    font-size: 0.72rem;
+    line-height: 1.4;
   }
 
   .site-footer {
@@ -2862,6 +2903,7 @@ html[data-theme="dark"] .error-banner {
 }
 
 .form-grid .link-type-option {
+  position: relative;
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;

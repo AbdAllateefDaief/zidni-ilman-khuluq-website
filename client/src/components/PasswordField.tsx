@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { IconEye, IconEyeOff } from "./Icons";
 
 type Props = {
   label: string;
@@ -18,11 +19,14 @@ export function PasswordField({ label, value, onChange, autoComplete, required, 
       {label}
       <span className="password-field">
         <input
+          className="input-ltr"
           type={visible ? "text" : "password"}
           dir="ltr"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           autoComplete={autoComplete}
+          autoCapitalize="none"
+          spellCheck={false}
           required={required}
           minLength={minLength}
           placeholder={placeholder}
@@ -31,9 +35,11 @@ export function PasswordField({ label, value, onChange, autoComplete, required, 
           type="button"
           className="password-field__toggle"
           aria-pressed={visible}
+          aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+          title={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
           onClick={() => setVisible((v) => !v)}
         >
-          {visible ? "إخفاء" : "إظهار"}
+          {visible ? <IconEyeOff size={20} /> : <IconEye size={20} />}
         </button>
       </span>
     </label>

@@ -11,10 +11,9 @@ server/uploads/*
 !server/uploads/books/**
 *.log
 .DS_Store
-tools/cloudflared.exe
-tools/cf-tunnel.log
-tools/cf-stderr.log
-tools/LAST-SHARE-URL.txt
+# أدوات النفق المؤقت وإعداداته المحلية
+tools/
+.claude/
 backups/
 # خط ثمانية: ترخيصه يمنع رفع ملفاته إلى أي منصة، فيبقى محليًا
 client/src/assets/fonts/*.otf

@@ -135,7 +135,7 @@ export function mediaUrl(path: string | null | undefined): string | null {
 }
 
 /** المقاسات التي يولّدها الخادم من الصور المرفوعة (WebP) */
-const IMAGE_WIDTHS = [160, 320, 480, 720];
+const IMAGE_WIDTHS = [160, 240, 320, 480, 720];
 
 /** رابط نسخة مصغّرة من صورة مرفوعة، مع البدائل لشاشات الكثافة العالية */
 export function resizedImage(path: string, width: number) {

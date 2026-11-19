@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import { PasswordField } from "../components/PasswordField";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 import { LOGO_SMALL } from "../lib/brand";
@@ -55,23 +56,22 @@ export function AdminLoginPage() {
               <input
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
+                className="input-ltr"
                 autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 dir="ltr"
                 required
               />
             </label>
-            <label>
-              كلمة المرور
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                dir="ltr"
-                required
-                minLength={6}
-              />
-            </label>
+            <PasswordField
+              label="كلمة المرور"
+              value={password}
+              onChange={setPassword}
+              autoComplete="current-password"
+              required
+              minLength={6}
+            />
             <button className="btn btn-primary" type="submit" disabled={loading}>
               {loading ? "جاري الدخول…" : "دخول"}
             </button>

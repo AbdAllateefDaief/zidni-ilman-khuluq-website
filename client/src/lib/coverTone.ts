@@ -98,6 +98,11 @@ function toneKey(src: string, edge: CoverEdge) {
   return `${src}::${edge}`;
 }
 
+function afterIdle(task: () => void) {
+  if ("requestIdleCallback" in window) window.requestIdleCallback(task, { timeout: 1500 });
+  else setTimeout(task, 200);
+}
+
 function load(src: string, edge: CoverEdge): Promise<CoverTone | null> {
   const key = toneKey(src, edge);
   const existing = pending.get(key);
@@ -107,9 +112,12 @@ function load(src: string, edge: CoverEdge): Promise<CoverTone | null> {
     const img = new Image();
     img.decoding = "async";
     img.onload = () => {
-      const tone = extract(img, edge);
-      if (tone) cache.set(key, tone);
-      resolve(tone);
+      // قراءة الألوان عمل ثانوي: يُؤجَّل حتى يفرغ المتصفح حتى لا يبطئ ظهور الصفحة
+      afterIdle(() => {
+        const tone = extract(img, edge);
+        if (tone) cache.set(key, tone);
+        resolve(tone);
+      });
     };
     img.onerror = () => resolve(null);
     img.src = src;

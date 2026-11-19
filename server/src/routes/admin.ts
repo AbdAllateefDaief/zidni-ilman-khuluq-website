@@ -4,8 +4,11 @@ import bcrypt from "bcryptjs";
 import multer from "multer";
 import { randomUUID } from "crypto";
 import fs from "fs";
+import path from "path";
+import sharp from "sharp";
 import { z } from "zod";
 import { uploadsDir } from "../lib/paths.js";
+import { IMAGE_WIDTHS } from "../lib/resizedImages.js";
 import { prisma } from "../lib/prisma.js";
 import { requireAdmin, requireOwner, signAdminToken } from "../middleware/auth.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -44,10 +47,28 @@ const upload = multer({
   },
 });
 
-const coverUpload = upload.fields([
+const receiveCovers = upload.fields([
   { name: "coverFront", maxCount: 1 },
   { name: "coverBack", maxCount: 1 },
 ]);
+
+/** نوع الملف المُعلَن لا يكفي: نتأكد أن كل غلاف صورة تُقرأ فعلًا قبل قبوله. */
+async function verifyCovers(req: Request, res: Response, next: NextFunction) {
+  const files = coverFiles(req);
+  try {
+    for (const file of [...(files.coverFront ?? []), ...(files.coverBack ?? [])]) {
+      const { width, height } = await sharp(file.path).metadata();
+      if (!width || !height) throw new Error("empty image");
+    }
+  } catch {
+    discardUploads(req);
+    res.status(400).json({ error: "أحد الملفات ليس صورة صالحة" });
+    return;
+  }
+  next();
+}
+
+const coverUpload = [receiveCovers, verifyCovers];
 
 type CoverFiles = {
   coverFront?: Express.Multer.File[];
@@ -65,6 +86,28 @@ function discardUploads(req: Request) {
     fs.rm(file.path, { force: true }, (err) => {
       if (err) console.error(err);
     });
+  }
+}
+
+/**
+ * يحذف صور الأغلفة التي لم يعد أي كتاب يستخدمها، مع نسخها المصغّرة.
+ * الأغلفة المرفقة مع الكود في uploads/books تبقى.
+ */
+async function removeUnusedCovers(covers: (string | null)[]) {
+  for (const cover of new Set(covers)) {
+    if (!cover || !cover.startsWith("/uploads/") || cover.startsWith("/uploads/books/")) continue;
+    const stillUsed = await prisma.book.count({
+      where: { OR: [{ coverFront: cover }, { coverBack: cover }] },
+    });
+    if (stillUsed > 0) continue;
+
+    const relative = cover.slice("/uploads/".length);
+    const file = path.resolve(uploadsDir, relative);
+    if (!file.startsWith(uploadsDir + path.sep)) continue;
+    const variants = IMAGE_WIDTHS.map((w) => path.join(uploadsDir, ".cache", `${relative}.${w}.webp`));
+    for (const target of [file, ...variants]) {
+      await fs.promises.rm(target, { force: true }).catch((err) => console.error(err));
+    }
   }
 }
 
@@ -241,6 +284,11 @@ adminRouter.put(
       return res.status(400).json({ error: link.error });
     }
     const files = coverFiles(req);
+    const before = await prisma.book.findUnique({ where: { id } });
+    if (!before) {
+      discardUploads(req);
+      return res.status(404).json({ error: "العنصر غير موجود" });
+    }
 
     const book = await prisma.book.update({
       where: { id },
@@ -266,6 +314,7 @@ adminRouter.put(
         }),
       },
     });
+    await removeUnusedCovers([before.coverFront, before.coverBack]);
     res.json(book);
   })
 );
@@ -275,7 +324,8 @@ adminRouter.delete(
   asyncHandler(async (req, res) => {
     const id = parseId(String(req.params.id));
     if (id === null) return res.status(400).json({ error: "معرّف غير صالح" });
-    await prisma.book.delete({ where: { id } });
+    const book = await prisma.book.delete({ where: { id } });
+    await removeUnusedCovers([book.coverFront, book.coverBack]);
     res.status(204).send();
   })
 );
